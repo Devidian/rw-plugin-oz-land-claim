@@ -1202,14 +1202,10 @@ public class ChunkClaimUtil {
                             .replace("PH_PLAYER_NAME", ownerName));
                 service.removeChunkClaim(info.playerUID, info.playerDBID, info.chunkPos);
             }
-            // Discord announcement
-            String message = t().get("tc.discord.area.released", DiscordConnect.botLang())
-                    .replace("PH_AREA_NAME", areaName)
-                    .replace("PH_CHUNK_POS", area.getStartChunkPosition().toString())
-                    .replace("PH_PLAYER_NAME", de.omegazirkel.risingworld.tools.ExternalDataConsent.isGranted(p,
-                            de.omegazirkel.risingworld.tools.ExternalDataConsent.Purpose.DISCORD)
-                            ? p.getName() : "Spieler #" + p.getDbID());
-            DiscordConnect.sendDiscordReleaseAccouncement(message);
+            s.eventLogs.publish("area.released", () -> de.omegazirkel.risingworld.tools.bridge.AuditEvent.create(p,
+                    de.omegazirkel.risingworld.tools.bridge.EventMessage.localized(t(), "tc.discord.area.released", java.util.Map.of(
+                            "PH_AREA_NAME", areaName, "PH_CHUNK_POS", area.getStartChunkPosition().toString(),
+                            "PH_PLAYER_NAME", p.getName())), "area.released", "oz-land-claim", "claims"));
             // Server announcement
             for (Player player : Server.getAllPlayers()) {
                 if (!player.equals(p))

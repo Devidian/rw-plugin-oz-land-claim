@@ -94,13 +94,11 @@ All settings can be adjusted in the `settings.<world>.json` file located in the 
 | `enableAutoClaimRemoval`            | `false` | Runs one delayed server-start cleanup for owners inactive longer than the configured threshold. This removes claims and areas but does not reset chunks. |
 | `autoClaimRemovalInactiveDays`      | `90` | Inactivity threshold in days for automatic claim removal. |
 | `autoClaimRemovalDelaySeconds`      | `60` | Delay after server start before automatic claim removal runs. |
-| `discord.channelId.cleanupEvent`    | `0` | Discord channel id for automatic claim-cleanup events. `0` disables logging. |
 | `renewZoneDefaultIntervalHours`     | `24` | Default interval in hours for newly created renew zones. |
 | `renewZoneResetAnnouncementTarget`  | `none` | Who receives renew-zone reset announcements: `none`, `all`, or `admins`. |
 | `renewZoneResetBaseDelaySeconds`    | `2` | Minimum delay before processing the next due renew zone. |
 | `renewZoneResetDelayPerChunkMillis` | `25` | Additional delay per reset chunk column before the next due renew zone. |
 | `renewZoneResetMaxDelaySeconds`     | `60` | Upper limit for the delay between due renew zones. |
-| `discordRenewZoneLogChannelId`      | `0` | Discord channel id for renew-zone reset logs. `0` disables logging. |
 | `allowClaimSale`                    | `false` | Enables owner sale listings and Wallet-backed claim purchases when Wallet is installed. |
 | `allowClaimBuyExceedLimit`          | `false` | Allows claim purchases to exceed the buyer's normal claim limit. Keep disabled unless this is intentional. |
 | `exposeClaimSales`                  | `true`  | Exposes active claim-sale listing metadata at `/plugins/oz---land-claim/claim-sales`. |
@@ -197,12 +195,17 @@ its backup remains supported. Updating the package does not delete old files
 already present on the server. Use `mvn clean package` for a fresh local
 package; ZIP assembly also excludes stale legacy settings and translations.
 
-## Discord event threads
-
-Existing Discord event channel IDs remain in effect. Each route also accepts an optional thread topic: `discordClaimAnnouncementThreadTopic`, `discordExpandAnnouncementThreadTopic`, `discordReleaseAccouncementThreadTopic`, `discordForSaleAccouncementThreadTopic`, `discordBuyAccouncementThreadTopic`, `discordRenewZoneLogThreadTopic`, and `discord.cleanupEventThreadTopic` for claim event routes. Leave a topic blank to use the plugin display name from `plugin.yml`. Matching topics in the same parent channel share one thread. Topic routing requires compatible OZ Tools and Discord Connect with the bot enabled; an older Discord Connect logs a failure and does not send the event to the parent channel. Install OZ Tools, then Discord Connect, then this plugin.
-
-The admin settings page groups all Discord channel IDs and thread topics under **Discord**, with German and English labels. All seven channel IDs default to `0`; the five claim announcement channels can also be configured there.
-
 ## Maintenance
 
 City lease confirmation checks stored terms and journals payment before assigning ownership. A lost race for an occupied plot displays a native information dialog. Renting a city plot uses the native Yes/No confirmation with the daily rent and its currency. Shutdown reports failed final claim-cache writes.
+
+## OZ Events integration
+
+Event reports use the optional OZ Events provider. Install OZ Tools 0.31.0 or later before installing this plugin.
+Gameplay continues when OZ Events is absent. Legacy Discord event channel and thread settings in existing world settings files are ignored. Configure the event language, retention and
+optional Discord forwarding in OZ Events. Forwarding is disabled by default and
+legacy settings do not enable it. Discord Connect 0.25.2 or later provides the optional threaded transport.
+
+The Events settings list lets server administrators enable or disable each event code.
+All event codes are enabled when no setting exists. These switches control event
+reporting independently of gameplay and local operational logging.

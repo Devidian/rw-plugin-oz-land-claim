@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+## [0.24.0] - 2026-11-28 | OZ Events integration
+
+- Claim, cleanup and renewal events are available through OZ Events with per-event controls. Previous Discord event channel settings are ignored.
+- Requires OZ Tools 0.31.0 or later. OZ Events is optional.
+
 ## [0.23.1] - 2026-11-27 | OZ Land Claim city lease recovery
 
 - City lease confirmation checks current terms and journals payment before assigning the area. Stale confirmations report that the plot is occupied. The native confirmation includes daily rent and currency.

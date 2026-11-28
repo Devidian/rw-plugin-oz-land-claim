@@ -19,6 +19,20 @@ import net.risingworld.api.Plugin;
 import net.risingworld.api.utils.ColorRGBA;
 
 public class PluginSettings {
+    public final de.omegazirkel.risingworld.tools.settings.EventLogSettings eventLogs =
+            new de.omegazirkel.risingworld.tools.settings.EventLogSettings(
+                    "area.sold",
+                    "area.expanded",
+                    "area.special.created",
+                    "area.claimed",
+                    "area.released",
+                    "area.auto.removal",
+                    "renew.zone.reset",
+                    "admin.cleanup.blocked",
+                    "admin.cleanup",
+                    "admin.delete",
+                    "admin.cleanup.special",
+                    "admin.delete.special");
         private static PluginSettings instance = null;
 
         private static Plugin plugin;
@@ -76,10 +90,6 @@ public class PluginSettings {
         public Integer renewZoneResetBaseDelaySeconds = 2;
         public Integer renewZoneResetDelayPerChunkMillis = 25;
         public Integer renewZoneResetMaxDelaySeconds = 60;
-        public long discordRenewZoneLogChannelId = 0;
-        public String discordRenewZoneLogThreadTopic = "";
-        public long discordCleanupEventChannelId = 0;
-        public String discordCleanupEventThreadTopic = "";
         public Boolean allowClaimSale = false;
         public Boolean allowClaimBuyExceedLimit = false;
         public Boolean exposeClaimSales = true;
@@ -89,17 +99,6 @@ public class PluginSettings {
         public Integer extraClaimBasePrice = 200;
         public Integer extraClaimPriceIncreasePercent = 10;
         public String extraClaimShopCurrencyIdentifier = "";
-        // Discord announcements
-        public long discordClaimAnnouncementChannelId = 0;
-        public String discordClaimAnnouncementThreadTopic = "";
-        public long discordExpandAnnouncementChannelId = 0;
-        public String discordExpandAnnouncementThreadTopic = "";
-        public long discordReleaseAccouncementChannelId = 0;
-        public String discordReleaseAccouncementThreadTopic = "";
-        public long discordForSaleAccouncementChannelId = 0;
-        public String discordForSaleAccouncementThreadTopic = "";
-        public long discordBuyAccouncementChannelId = 0;
-        public String discordBuyAccouncementThreadTopic = "";
         // Ingame event announcements
         public Boolean enableIngameClaimAnnouncement = true;
         public Boolean enableIngameExpandAnnouncement = true;
@@ -208,6 +207,7 @@ public class PluginSettings {
                         JsonSettingsFile.prepareWorldSettings(settingsFile);
 
                         Properties settings = loadSettings(settingsFile);
+            eventLogs.load(settings::getProperty);
                         if (settings.isEmpty()) {
                                 logger().warn(
                                                 "⚠️ No JSON settings files found. Using default values.");
@@ -304,28 +304,6 @@ public class PluginSettings {
                         claimProtectionExtraTimeScale = Double
                                         .parseDouble(settings.getProperty("claimProtectionExtraTimeScale", "5"));
 
-                        // Discord announcements
-                        discordClaimAnnouncementChannelId = Long
-                                        .parseLong(settings.getProperty("discordClaimAnnouncementChannelId", "0"));
-                        discordClaimAnnouncementThreadTopic = settings.getProperty("discordClaimAnnouncementThreadTopic", "");
-                        discordExpandAnnouncementChannelId = Long
-                                        .parseLong(settings.getProperty("discordExpandAnnouncementChannelId", "0"));
-                        discordExpandAnnouncementThreadTopic = settings.getProperty("discordExpandAnnouncementThreadTopic", "");
-                        discordReleaseAccouncementChannelId = Long
-                                        .parseLong(settings.getProperty("discordReleaseAccouncementChannelId", "0"));
-                        discordReleaseAccouncementThreadTopic = settings.getProperty("discordReleaseAccouncementThreadTopic", "");
-                        discordForSaleAccouncementChannelId = Long
-                                        .parseLong(settings.getProperty("discordForSaleAccouncementChannelId", "0"));
-                        discordForSaleAccouncementThreadTopic = settings.getProperty("discordForSaleAccouncementThreadTopic", "");
-                        discordBuyAccouncementChannelId = Long
-                                        .parseLong(settings.getProperty("discordBuyAccouncementChannelId", "0"));
-                        discordBuyAccouncementThreadTopic = settings.getProperty("discordBuyAccouncementThreadTopic", "");
-                        discordRenewZoneLogChannelId = Long
-                                        .parseLong(settings.getProperty("discordRenewZoneLogChannelId", "0"));
-                        discordRenewZoneLogThreadTopic = settings.getProperty("discordRenewZoneLogThreadTopic", "");
-                        discordCleanupEventChannelId = Long
-                                        .parseLong(settings.getProperty("discord.channelId.cleanupEvent", "0"));
-                        discordCleanupEventThreadTopic = settings.getProperty("discord.cleanupEventThreadTopic", "");
                         // Ingame announcements
                         enableIngameClaimAnnouncement = settings.getProperty("enableIngameClaimAnnouncement", "false")
                                         .contentEquals("true");
@@ -446,7 +424,7 @@ public class PluginSettings {
         }
 
         public java.util.List<AdminSettingsEntry> adminSettingsEntries() {
-                return java.util.List.of(
+                java.util.List<AdminSettingsEntry> entries = new java.util.ArrayList<>(java.util.List.of(
                                 AdminSettingsEntry.group("general", "General",
                                                 "Welcome and permission list behavior."),
                                 entry("enableWelcomeMessage", "Welcome message",
@@ -635,43 +613,6 @@ public class PluginSettings {
                                 entry("extraClaimShopCurrencyIdentifier", "Extra claim currency",
                                                 "Currency identifier for extra-claim Shop purchases. Empty uses Wallet default.",
                                                 extraClaimShopCurrencyIdentifier, "", AdminSettingsType.STRING),
-                                AdminSettingsEntry.group("discord", "Discord",
-                                                "Channels and threads for claim events and logs."),
-                                entry("discordClaimAnnouncementChannelId", "Claim announcement channel",
-                                                "Discord channel ID for new claims; 0 disables messages.",
-                                                discordClaimAnnouncementChannelId, "0", AdminSettingsType.STRING),
-                                entry("discordClaimAnnouncementThreadTopic", "Claim announcement thread",
-                                                "Blank uses the plugin display name.", discordClaimAnnouncementThreadTopic, "", AdminSettingsType.STRING),
-                                entry("discordExpandAnnouncementChannelId", "Claim expansion channel",
-                                                "Discord channel ID for claim expansions; 0 disables messages.",
-                                                discordExpandAnnouncementChannelId, "0", AdminSettingsType.STRING),
-                                entry("discordExpandAnnouncementThreadTopic", "Claim expansion thread",
-                                                "Blank uses the plugin display name.", discordExpandAnnouncementThreadTopic, "", AdminSettingsType.STRING),
-                                entry("discordReleaseAccouncementChannelId", "Claim release channel",
-                                                "Discord channel ID for released claims; 0 disables messages.",
-                                                discordReleaseAccouncementChannelId, "0", AdminSettingsType.STRING),
-                                entry("discordReleaseAccouncementThreadTopic", "Claim release thread",
-                                                "Blank uses the plugin display name.", discordReleaseAccouncementThreadTopic, "", AdminSettingsType.STRING),
-                                entry("discordForSaleAccouncementChannelId", "Claim sale channel",
-                                                "Discord channel ID for claims offered for sale; 0 disables messages.",
-                                                discordForSaleAccouncementChannelId, "0", AdminSettingsType.STRING),
-                                entry("discordForSaleAccouncementThreadTopic", "Claim sale thread",
-                                                "Blank uses the plugin display name.", discordForSaleAccouncementThreadTopic, "", AdminSettingsType.STRING),
-                                entry("discordBuyAccouncementChannelId", "Claim purchase channel",
-                                                "Discord channel ID for claim purchases; 0 disables messages.",
-                                                discordBuyAccouncementChannelId, "0", AdminSettingsType.STRING),
-                                entry("discordBuyAccouncementThreadTopic", "Claim purchase thread",
-                                                "Blank uses the plugin display name.", discordBuyAccouncementThreadTopic, "", AdminSettingsType.STRING),
-                                entry("discordRenewZoneLogChannelId", "Renew zone log channel",
-                                                "Discord channel ID for renew zone reset logs; 0 disables logging.",
-                                                discordRenewZoneLogChannelId, "0", AdminSettingsType.STRING),
-                                entry("discordRenewZoneLogThreadTopic", "Renew zone log thread",
-                                                "Blank uses the plugin display name.", discordRenewZoneLogThreadTopic, "", AdminSettingsType.STRING),
-                                entry("discord.channelId.cleanupEvent", "Cleanup event channel",
-                                                "Discord channel ID for automatic claim cleanup; 0 disables logging.",
-                                                discordCleanupEventChannelId, "0", AdminSettingsType.STRING),
-                                entry("discord.cleanupEventThreadTopic", "Cleanup event thread",
-                                                "Blank uses the plugin display name.", discordCleanupEventThreadTopic, "", AdminSettingsType.STRING),
                                 AdminSettingsEntry.group("unusedRules", "Currently unused rules",
                                                 "Reserved settings without current gameplay effect."),
                                 entry("claimProtectionBaseTimeDays", "Claim protection days",
@@ -679,7 +620,9 @@ public class PluginSettings {
                                                 claimProtectionBaseTimeDays, "7", AdminSettingsType.INTEGER),
                                 entry("claimProtectionExtraTimeScale", "Claim protection scale",
                                                 "Reserved additional protection scale; currently not used.",
-                                                claimProtectionExtraTimeScale, "5", AdminSettingsType.DECIMAL));
+                                                claimProtectionExtraTimeScale, "5", AdminSettingsType.DECIMAL)));
+            entries.addAll(eventLogs.entries(settingsPath()));
+            return entries;
         }
 
         private AdminSettingsEntry entry(String key, String label, String description, Object value, String defaultValue,

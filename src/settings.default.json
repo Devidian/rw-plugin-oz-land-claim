@@ -1,4 +1,54 @@
 {
+  "eventLogs": {
+    "area": {
+      "sold": {
+        "enabled": true
+      },
+      "expanded": {
+        "enabled": true
+      },
+      "special": {
+        "created": {
+          "enabled": true
+        }
+      },
+      "claimed": {
+        "enabled": true
+      },
+      "released": {
+        "enabled": true
+      },
+      "auto": {
+        "removal": {
+          "enabled": true
+        }
+      }
+    },
+    "renew": {
+      "zone": {
+        "reset": {
+          "enabled": true
+        }
+      }
+    },
+    "admin": {
+      "cleanup": {
+        "blocked": {
+          "enabled": true
+        },
+        "enabled": true,
+        "special": {
+          "enabled": true
+        }
+      },
+      "delete": {
+        "enabled": true,
+        "special": {
+          "enabled": true
+        }
+      }
+    }
+  },
   "adminIgnoreLimit": "true",
   "adminIgnoreTime": "true",
   "allowAdminOverride": "false",
@@ -16,20 +66,6 @@
   "claimTimeScaleFactor": "1.01",
   "claimTimeMinFactor": "0.1",
   "claimTimeMaxFactor": "2.5",
-  "discord.channelId.cleanupEvent": "0",
-  "discordClaimAnnouncementChannelId": "0",
-  "discordExpandAnnouncementChannelId": "0",
-  "discordReleaseAccouncementChannelId": "0",
-  "discordForSaleAccouncementChannelId": "0",
-  "discordBuyAccouncementChannelId": "0",
-  "discordRenewZoneLogChannelId": "0",
-  "discordClaimAnnouncementThreadTopic": "",
-  "discordExpandAnnouncementThreadTopic": "",
-  "discordReleaseAccouncementThreadTopic": "",
-  "discordForSaleAccouncementThreadTopic": "",
-  "discordBuyAccouncementThreadTopic": "",
-  "discordRenewZoneLogThreadTopic": "",
-  "discord.cleanupEventThreadTopic": "",
   "enableAutoClaimRemoval": "false",
   "enablePropertyClearance": "false",
   "enableExtraClaimShopOffer": "true",

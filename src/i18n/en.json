@@ -634,6 +634,58 @@
       }
     },
     "setting": {
+      "eventlogs": {
+        "label": "Event logs",
+        "desc": "Choose which events this plugin reports.",
+        "area": {
+          "sold": {
+            "label": "Claim sold"
+          },
+          "expanded": {
+            "label": "Claim expanded"
+          },
+          "special": {
+            "created": {
+              "label": "Special area created"
+            }
+          },
+          "claimed": {
+            "label": "Claim created"
+          },
+          "released": {
+            "label": "Claim released"
+          },
+          "auto": {
+            "removal": {
+              "label": "Automatic claim removal"
+            }
+          }
+        },
+        "renew": {
+          "zone": {
+            "reset": {
+              "label": "Renew zone reset"
+            }
+          }
+        },
+        "admin": {
+          "cleanup": {
+            "blocked": {
+              "label": "Cleanup blocked"
+            },
+            "label": "Admin cleanup",
+            "special": {
+              "label": "Special area cleanup"
+            }
+          },
+          "delete": {
+            "label": "Admin deletion",
+            "special": {
+              "label": "Special area deletion"
+            }
+          }
+        }
+      },
       "discordclaimannouncementthreadtopic": {"label": "Claim announcements thread", "desc": "Blank uses the plugin display name. The same channel and thread name reuse one thread."},
       "discordexpandannouncementthreadtopic": {"label": "Claim expansions thread", "desc": "Blank uses the plugin display name. The same channel and thread name reuse one thread."},
       "discordreleaseaccouncementthreadtopic": {"label": "Claim releases thread", "desc": "Blank uses the plugin display name. The same channel and thread name reuse one thread."},

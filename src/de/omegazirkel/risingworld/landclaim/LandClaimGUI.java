@@ -26,6 +26,9 @@ import de.omegazirkel.risingworld.landclaim.ui.UIDialogFactory;
 import de.omegazirkel.risingworld.landclaim.ui.CityManagementOverlay;
 import de.omegazirkel.risingworld.landclaim.ui.LeaseholdManagementOverlay;
 import de.omegazirkel.risingworld.tools.I18n;
+import de.omegazirkel.risingworld.tools.bridge.AuditEvent;
+import de.omegazirkel.risingworld.tools.bridge.EventBridge;
+import de.omegazirkel.risingworld.tools.bridge.EventMessage;
 import de.omegazirkel.risingworld.tools.PlayerDatabaseHelper;
 import de.omegazirkel.risingworld.tools.ui.AssetManager;
 import de.omegazirkel.risingworld.tools.ui.MenuItem;
@@ -664,12 +667,10 @@ public class LandClaimGUI {
                 ? Server.getLastKnownPlayerName(listing.ownerDbId()) : null;
         String resolvedSellerName = sellerName == null || sellerName.isBlank()
                 ? "Spieler #" + listing.ownerDbId() : sellerName;
-        String message = t.get("tc.discord.area.sold", DiscordConnect.botLang())
-                .replace("PH_AREA_NAME", areaName(area))
-                .replace("PH_PRICE", String.valueOf(listing.price()))
-                .replace("PH_BUYER_NAME", discordPlayerLabel(buyer))
-                .replace("PH_SELLER_NAME", resolvedSellerName);
-        DiscordConnect.sendDiscordBuyAccouncement(message);
+        s.eventLogs.publish("area.sold", () -> AuditEvent.create(buyer, EventMessage.localized(t, "tc.discord.area.sold",
+                Map.of("PH_AREA_NAME", areaName(area), "PH_PRICE", String.valueOf(listing.price()),
+                        "PH_BUYER_NAME", buyer.getName(), "PH_SELLER_NAME", "-")),
+                "area.sold", "oz-land-claim", "claims"));
         if (!s.enableIngameBuyAccouncement) {
             return;
         }
@@ -1456,11 +1457,9 @@ public class LandClaimGUI {
 
     private void expandClaimAnnouncement(Area area, Player player) {
         player.sendTextMessage(t.get("tc.claim.expanded", player).replace("PH_AREA_NAME", area.getName()));
-        String message = t.get("tc.discord.area.expanded", DiscordConnect.botLang())
-                .replace("PH_AREA_NAME", area.getName())
-                .replace("PH_CHUNK_POS", area.getStartChunkPosition() + "")
-                .replace("PH_PLAYER_NAME", discordPlayerLabel(player));
-        DiscordConnect.sendDiscordExpandAnnouncement(message);
+        s.eventLogs.publish("area.expanded", () -> AuditEvent.create(player, EventMessage.localized(t, "tc.discord.area.expanded",
+                Map.of("PH_AREA_NAME", area.getName(), "PH_CHUNK_POS", area.getStartChunkPosition().toString(),
+                        "PH_PLAYER_NAME", player.getName())), "area.expanded", "oz-land-claim", "claims"));
         // message to all players
         for (Player onlinePlayer : Server.getAllPlayers()) {
             if (!onlinePlayer.equals(player))
@@ -1474,12 +1473,9 @@ public class LandClaimGUI {
 
     private void createSpecialAreaAnnouncement(Area area, Player player) {
         player.sendYellMessage(t.get("tc.area.special.created", player), 5, false);
-        // Discord announcement
-        String message = t.get("tc.discord.area.special.created", DiscordConnect.botLang())
-                .replace("PH_AREA_NAME", area.getName())
-                .replace("PH_CHUNK_POS", area.getStartChunkPosition().toString())
-                .replace("PH_PLAYER_NAME", discordPlayerLabel(player));
-        DiscordConnect.sendDiscordClaimAnnouncement(message);
+        s.eventLogs.publish("area.special.created", () -> AuditEvent.create(player, EventMessage.localized(t, "tc.discord.area.special.created",
+                Map.of("PH_AREA_NAME", area.getName(), "PH_CHUNK_POS", area.getStartChunkPosition().toString(),
+                        "PH_PLAYER_NAME", player.getName())), "area.special.created", "oz-land-claim", "claims"));
         // Server announcement
         for (Player onlinePlayer : Server.getAllPlayers()) {
             if (!onlinePlayer.equals(player))
@@ -1626,12 +1622,10 @@ public class LandClaimGUI {
         Area createdArea = chunkClaimUtil.claimArea(p, target, s.defaultAreaPermission, p.getDbID(), name);
         if (createdArea != null) {
                             p.sendYellMessage(t.get("tc.claim.congratulation", p), 5, true);
-                            // Discord announcement
-                            String message = t.get("tc.discord.area.claimed", DiscordConnect.botLang())
-                                    .replace("PH_AREA_NAME", createdArea.getName())
-                                    .replace("PH_CHUNK_POS", createdArea.getStartChunkPosition().toString())
-                                    .replace("PH_PLAYER_NAME", discordPlayerLabel(p));
-                            DiscordConnect.sendDiscordClaimAnnouncement(message);
+                            s.eventLogs.publish("area.claimed", () -> AuditEvent.create(p, EventMessage.localized(t, "tc.discord.area.claimed",
+                                    Map.of("PH_AREA_NAME", createdArea.getName(),
+                                            "PH_CHUNK_POS", createdArea.getStartChunkPosition().toString(),
+                                            "PH_PLAYER_NAME", p.getName())), "area.claimed", "oz-land-claim", "claims"));
                             // Server announcement
                             for (Player onlinePlayer : Server.getAllPlayers()) {
                                 if (!onlinePlayer.equals(p))

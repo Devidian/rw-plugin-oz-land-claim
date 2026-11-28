@@ -86,11 +86,11 @@ public class RenewZoneResetService {
 
     private void announceReset(Area area, int resetCount) {
         I18n t = I18n.getInstance(LandClaim.name);
-        String discordMessage = t.get("tc.discord.renew.zone.reset", DiscordConnect.botLang())
-                .replace("PH_AREA_NAME", "Area")
-                .replace("PH_AREA_ID", String.valueOf(area.getID()))
-                .replace("PH_RESET_COUNT", String.valueOf(resetCount));
-        DiscordConnect.sendDiscordRenewZoneLog(discordMessage);
+        settings.eventLogs.publish("renew.zone.reset", () -> de.omegazirkel.risingworld.tools.bridge.AuditEvent.create(null,
+                de.omegazirkel.risingworld.tools.bridge.EventMessage.localized(t, "tc.discord.renew.zone.reset", java.util.Map.of(
+                        "PH_AREA_NAME", "Area", "PH_AREA_ID", String.valueOf(area.getID()),
+                        "PH_RESET_COUNT", String.valueOf(resetCount))),
+                "renew.zone.reset", "oz-land-claim", "cleanup"));
 
         String target = settings.renewZoneResetAnnouncementTarget == null
                 ? "none"

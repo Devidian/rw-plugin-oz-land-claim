@@ -394,11 +394,12 @@ class LandClaimRuntime extends Plugin {
             }
             logger().info("Auto claim removal checked inactive owners. Owners removed: "
                     + result.ownersRemoved() + ", claims removed: " + result.claimsRemoved());
-            String message = t.get("tc.discord.auto.claim.removal", DiscordConnect.botLang())
-                    .replace("PH_OWNER_COUNT", String.valueOf(result.ownersRemoved()))
-                    .replace("PH_CLAIM_COUNT", String.valueOf(result.claimsRemoved()))
-                    .replace("PH_DAYS", String.valueOf(result.inactiveDays()));
-            DiscordConnect.sendDiscordCleanupEvent(message);
+            s.eventLogs.publish("area.auto.removal", () -> de.omegazirkel.risingworld.tools.bridge.AuditEvent.create(null,
+                    de.omegazirkel.risingworld.tools.bridge.EventMessage.localized(t, "tc.discord.auto.claim.removal", java.util.Map.of(
+                            "PH_OWNER_COUNT", String.valueOf(result.ownersRemoved()),
+                            "PH_CLAIM_COUNT", String.valueOf(result.claimsRemoved()),
+                            "PH_DAYS", String.valueOf(result.inactiveDays()))),
+                    "area.auto.removal", "oz-land-claim", "cleanup"));
         });
     }
 

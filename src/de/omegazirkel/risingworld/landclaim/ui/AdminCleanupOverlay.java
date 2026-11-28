@@ -351,10 +351,10 @@ public class AdminCleanupOverlay extends BasePluginOverlayWithTabs {
         if (!result.success()) {
             player.sendTextMessage(t().get("tc.admin.cleanup.blocked", player)
                     .replace("PH_CHUNK_POS", String.valueOf(result.conflictChunk())));
-            DiscordConnect.sendDiscordReleaseAccouncement(t().get("tc.discord.admin.cleanup.blocked", DiscordConnect.botLang())
-                    .replace("PH_TARGET", "area")
-                    .replace("PH_CHUNK_POS", String.valueOf(result.conflictChunk()))
-                    .replace("PH_ADMIN_NAME", discordPlayerLabel()));
+            settings.eventLogs.publish("admin.cleanup.blocked", () -> de.omegazirkel.risingworld.tools.bridge.AuditEvent.create(player,
+                    de.omegazirkel.risingworld.tools.bridge.EventMessage.localized(t(), "tc.discord.admin.cleanup.blocked", java.util.Map.of(
+                            "PH_TARGET", "area", "PH_CHUNK_POS", String.valueOf(result.conflictChunk()),
+                            "PH_ADMIN_NAME", player.getName())), "admin.cleanup.blocked", "oz-land-claim", "cleanup"));
             return;
         }
         Area3DUtils.updateAreaFramesForAllPlayers();
@@ -364,11 +364,11 @@ public class AdminCleanupOverlay extends BasePluginOverlayWithTabs {
                 .replace("PH_CLAIM_COUNT", String.valueOf(result.claimsAffected()))
                 .replace("PH_RESET_COUNT", String.valueOf(result.chunksReset())));
         String discordKey = resetChunks ? "tc.discord.admin.cleanup" : "tc.discord.admin.delete";
-        DiscordConnect.sendDiscordReleaseAccouncement(t().get(discordKey, DiscordConnect.botLang())
-                .replace("PH_TARGET", "area")
-                .replace("PH_CLAIM_COUNT", String.valueOf(result.claimsAffected()))
-                .replace("PH_RESET_COUNT", String.valueOf(result.chunksReset()))
-                .replace("PH_ADMIN_NAME", discordPlayerLabel()));
+        settings.eventLogs.publish(resetChunks ? "admin.cleanup" : "admin.delete", () -> de.omegazirkel.risingworld.tools.bridge.AuditEvent.create(player,
+                de.omegazirkel.risingworld.tools.bridge.EventMessage.localized(t(), discordKey, java.util.Map.of(
+                        "PH_TARGET", "area", "PH_CLAIM_COUNT", String.valueOf(result.claimsAffected()),
+                        "PH_RESET_COUNT", String.valueOf(result.chunksReset()), "PH_ADMIN_NAME", player.getName())),
+                resetChunks ? "admin.cleanup" : "admin.delete", "oz-land-claim", "cleanup"));
         rebuild();
     }
 
@@ -379,10 +379,11 @@ public class AdminCleanupOverlay extends BasePluginOverlayWithTabs {
                 .replace("PH_TARGET", targetName)
                 .replace("PH_RESET_COUNT", String.valueOf(result.chunksReset())));
         String discordKey = resetChunks ? "tc.discord.admin.cleanup.special.area" : "tc.discord.admin.delete.special.area";
-        DiscordConnect.sendDiscordReleaseAccouncement(t().get(discordKey, DiscordConnect.botLang())
-                .replace("PH_TARGET", "area")
-                .replace("PH_RESET_COUNT", String.valueOf(result.chunksReset()))
-                .replace("PH_ADMIN_NAME", discordPlayerLabel()));
+        settings.eventLogs.publish(resetChunks ? "admin.cleanup.special" : "admin.delete.special", () -> de.omegazirkel.risingworld.tools.bridge.AuditEvent.create(player,
+                de.omegazirkel.risingworld.tools.bridge.EventMessage.localized(t(), discordKey, java.util.Map.of(
+                        "PH_TARGET", "area", "PH_RESET_COUNT", String.valueOf(result.chunksReset()),
+                        "PH_ADMIN_NAME", player.getName())),
+                resetChunks ? "admin.cleanup.special" : "admin.delete.special", "oz-land-claim", "cleanup"));
         rebuild();
     }
 

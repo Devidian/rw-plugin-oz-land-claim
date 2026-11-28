@@ -634,6 +634,58 @@
       }
     },
     "setting": {
+      "eventlogs": {
+        "label": "Ereignisprotokolle",
+        "desc": "Wähle, welche Ereignisse dieses Plugin meldet.",
+        "area": {
+          "sold": {
+            "label": "Grundstück verkauft"
+          },
+          "expanded": {
+            "label": "Grundstück erweitert"
+          },
+          "special": {
+            "created": {
+              "label": "Spezialgebiet erstellt"
+            }
+          },
+          "claimed": {
+            "label": "Grundstück erstellt"
+          },
+          "released": {
+            "label": "Grundstück freigegeben"
+          },
+          "auto": {
+            "removal": {
+              "label": "Automatische Grundstücksentfernung"
+            }
+          }
+        },
+        "renew": {
+          "zone": {
+            "reset": {
+              "label": "Erneuerungszone zurückgesetzt"
+            }
+          }
+        },
+        "admin": {
+          "cleanup": {
+            "blocked": {
+              "label": "Bereinigung blockiert"
+            },
+            "label": "Admin-Bereinigung",
+            "special": {
+              "label": "Spezialgebiet bereinigt"
+            }
+          },
+          "delete": {
+            "label": "Admin-Löschung",
+            "special": {
+              "label": "Spezialgebiet gelöscht"
+            }
+          }
+        }
+      },
       "discordclaimannouncementthreadtopic": {"label": "Grundstücksbeanspruchungen-Thread", "desc": "Leer verwendet den Plugin-Namen. Gleicher Kanal und Thread-Titel nutzen denselben Thread."},
       "discordexpandannouncementthreadtopic": {"label": "Grundstückserweiterungen-Thread", "desc": "Leer verwendet den Plugin-Namen. Gleicher Kanal und Thread-Titel nutzen denselben Thread."},
       "discordreleaseaccouncementthreadtopic": {"label": "Grundstücksfreigaben-Thread", "desc": "Leer verwendet den Plugin-Namen. Gleicher Kanal und Thread-Titel nutzen denselben Thread."},
