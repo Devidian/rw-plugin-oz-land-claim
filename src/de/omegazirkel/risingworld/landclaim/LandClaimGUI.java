@@ -1540,8 +1540,14 @@ public class LandClaimGUI {
     }
 
     public void openMainMenu(Player uiPlayer) {
-        Area currentArea = uiPlayer.getCurrentArea();
-        Boolean canClaimArea = chunkClaimUtil.canPlayerClaimArea(uiPlayer, currentArea, null);
+        Area currentArea = ClaimAreaOverlap.currentClaimArea(uiPlayer);
+        Area claimTarget = ChunkClaimUtil.getVirtualAreaFromChunkVector(uiPlayer.getChunkPosition());
+        boolean canClaimArea;
+        try {
+            canClaimArea = chunkClaimUtil.canPlayerClaimArea(uiPlayer, claimTarget, null);
+        } finally {
+            claimTarget.destroy();
+        }
         ClaimSaleListing activeSaleListing = activeSaleListing(currentArea);
         boolean currentAreaOwner = isOwner(uiPlayer, currentArea);
         PlayerLeaseRecord playerLease = LandClaim.playerLeaseService() != null && currentArea != null

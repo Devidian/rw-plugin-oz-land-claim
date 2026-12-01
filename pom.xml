@@ -8,7 +8,7 @@
 
     <groupId>com.github.devidian</groupId>
     <artifactId>rw-plugin-oz-land-claim</artifactId>
-    <version>0.24.0</version>
+    <version>0.24.1</version>
 
     <name>OZLandClaim</name>
     <description>Claim your own property and protect it from other players</description>
@@ -63,7 +63,7 @@
         <dependency>
             <groupId>net.risingworld</groupId>
             <artifactId>PluginAPI</artifactId>
-            <version>0.9.3.2</version>
+            <version>0.9.4</version>
             <scope>provided</scope>
         </dependency>
 
@@ -144,7 +144,7 @@
                             <file>${project.basedir}/libs/PluginAPI.jar</file>
                             <groupId>net.risingworld</groupId>
                             <artifactId>PluginAPI</artifactId>
-                            <version>0.9.3.2</version>
+                            <version>0.9.4</version>
                             <packaging>jar</packaging>
                         </configuration>
                     </execution>

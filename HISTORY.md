@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+## [0.24.1] - 2026-12-01 | Rising World 0.9.4
+
+- Build for Rising World Plugin API 0.9.4.
+- Align claim availability and purchase checks and exclude temporary Stargate horizon sensors from occupancy.
+- Reset fully contained three-dimensional chunk parts in renew zones, including the standard area edge inset. Partial or interrupted runs remain paused for administrator review.
+- Report Land Claim frame visibility to Admin Utils so satellite captures avoid active overlays.
+
 ## [0.24.0] - 2026-11-28 | OZ Events integration
 
 - Claim, cleanup and renewal events are available through OZ Events with per-event controls. Previous Discord event channel settings are ignored.

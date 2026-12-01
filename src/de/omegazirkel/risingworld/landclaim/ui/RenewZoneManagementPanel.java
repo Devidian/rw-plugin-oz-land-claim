@@ -72,9 +72,14 @@ public final class RenewZoneManagementPanel extends UIElement {
         OZUIElement actions = new OZUIElement(); actions.setSize(100, 100, true);
         actions.addChild(button("✎", 0, () -> rename(area))); actions.addChild(button("◷", 34, () -> edit(config)));
         actions.addChild(button("▶", 68, () -> confirm(t().get("tc.renew.zone.management.confirm.one", player), () -> resetter.resetArea(config.areaId(), System.currentTimeMillis()))));
+        boolean review = configs.requiresReview(config.areaId());
+        if (review) {
+            actions.addChild(button("✓", 102, () -> confirm(t().get("tc.renew.zone.management.confirm.review", player),
+                    () -> configs.clearReview(config.areaId()))));
+        }
         long nextReset = config.lastResetAt() + config.intervalHours() * 3_600_000L;
         return new TableRow(Arrays.asList(cell(name, 42), cell(String.valueOf(config.intervalHours()), 16),
-                cell(NEXT_RESET_FORMAT.format(Instant.ofEpochMilli(nextReset)), 25), new TableCell(actions, 17)));
+                cell(review ? t().get("tc.renew.zone.management.review", player) : NEXT_RESET_FORMAT.format(Instant.ofEpochMilli(nextReset)), 25), new TableCell(actions, 17)));
     }
     private void rename(Area area) {
         if (area == null) return;

@@ -5,6 +5,7 @@ import java.util.List;
 import de.omegazirkel.risingworld.LandClaim;
 import de.omegazirkel.risingworld.landclaim.Area3DUtils;
 import de.omegazirkel.risingworld.landclaim.ChunkClaimUtil;
+import de.omegazirkel.risingworld.landclaim.SatelliteFrameStatus;
 import de.omegazirkel.risingworld.tools.I18n;
 import de.omegazirkel.risingworld.tools.ui.BasePlayerPluginSettingsPanel;
 import de.omegazirkel.risingworld.tools.ui.Dropdown;
@@ -117,7 +118,11 @@ public class LandClaimPlayerPluginSettings extends PlayerPluginSettings {
     }
 
     public static void setBooleanValue(Player player, String key, boolean value) {
-        player.setAttribute(key, value);
+        if (SatelliteFrameStatus.isVisibilityKey(key)) {
+            SatelliteFrameStatus.setVisibility(player, key, value);
+        } else {
+            player.setAttribute(key, value);
+        }
         if (LandClaim.ps != null) {
             LandClaim.ps.setBoolean(player.getDbID(), key, value);
         }

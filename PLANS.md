@@ -23,6 +23,16 @@ The conversion uses the configured special-zone permission. Area changes are nat
 
 Discord event thread routing is installed on Development. A controlled Discord event test and the separately authorized release remain open. Configuration is documented in README.md.
 
+## Claim availability
+
+- [x] Align the claim menu and overlay with whole-chunk intersection checks.
+- [ ] Verify claiming on Development near existing zones and Stargate horizons.
+
+## Renew zone reset safety
+
+- [x] Limit resets to contained chunk parts, account for the standard Land Claim edge inset, and persist a review guard for incomplete runs.
+- [ ] Validate boundary, vertical and adjacent preservation on a backed-up Development world.
+
 ## Maintenance
 
 City lease confirmation checks stored terms and journals payment before assigning ownership. Shutdown reports failed final claim-cache writes.

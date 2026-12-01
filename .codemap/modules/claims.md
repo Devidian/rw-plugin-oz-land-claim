@@ -8,13 +8,19 @@ Claim acquisition, protection and area permissions. Claim records and permission
 ## Source and tests
 
 - [`LandClaimRuntime`](../../src/de/omegazirkel/risingworld/LandClaimRuntime.java)
-- [`ChunkClaimUtil`](../../src/de/omegazirkel/risingworld/landclaim/ChunkClaimUtil.java)
+- [`ChunkClaimUtil`](../../src/de/omegazirkel/risingworld/landclaim/ChunkClaimUtil.java) checks whole-chunk intersections, excluding explicitly marked Stargate horizon sensors. [`ClaimAreaOverlap`](../../src/de/omegazirkel/risingworld/landclaim/ClaimAreaOverlap.java) provides the guarded area and current-player lookup.
+- [`SatelliteFrameStatus`](../../src/de/omegazirkel/risingworld/landclaim/SatelliteFrameStatus.java) exposes a versioned per-player frame status to optional satellite capture consumers.
 - [`ClaimModePolicy`](../../src/de/omegazirkel/risingworld/landclaim/ClaimModePolicy.java)
 - [`LandClaimChunkStore`](../../src/de/omegazirkel/risingworld/landclaim/db/LandClaimChunkStore.java)
 - [`AreaPermissionPanel`](../../src/de/omegazirkel/risingworld/landclaim/ui/AreaPermissionPanel.java)
 - [`PermissionFileUtil`](../../src/de/omegazirkel/risingworld/landclaim/PermissionFileUtil.java) delegates copying to Tools. Land Claim owns the packaged templates and selects which files to install.
 
+- [`RenewZoneResetService`](../../src/de/omegazirkel/risingworld/landclaim/RenewZoneResetService.java) resets fully contained three-dimensional chunk parts and accepts the 0.01-unit inset used by shared area creation. A persistent review guard pauses incomplete or interrupted runs.
+- [`RenewZoneConfigService`](../../src/de/omegazirkel/risingworld/landclaim/db/RenewZoneConfigService.java) owns zone scheduling and review guards per world.
+
 ## Dependencies
+
+- `rw-plugin-oz-stargate/presentation` — optional named, minimum-priority horizon sensors are excluded from claim occupancy. [Evidence](../../src/de/omegazirkel/risingworld/landclaim/ClaimAreaOverlap.java)
 
 - `rw-plugin-oz-tools/shared-api` — shared area permission template copying. [Evidence](../../src/de/omegazirkel/risingworld/landclaim/PermissionFileUtil.java)
 

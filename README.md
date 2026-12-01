@@ -45,7 +45,8 @@ Wallet and Shop are detected optionally for economy features; core claim protect
 - **Admin Cleanup:** Admins can review active claim owners and claimed areas, delete claim records, clean up abandoned chunks, or teleport to listed areas.
 - **Special Zones for Admins:** Admins can create special zones such as default special, PvP, rest, trap, and renew zones directly from the UI.
 - New player claims, unclaimed rentals, and special zones request a name in the native input dialog before creation. Zone renaming uses the same native dialog.
-- **Renew Zones:** Renew zones are configurable special zones that reset their chunk columns on a persisted hourly interval. The hourly scheduler starts after the first player joins a server session, so world data is loaded before reset checks run. Admins can create them from the special-zone radial menu and edit the interval with `/lc config` or the admin radial zone configuration action.
+- **Claim availability:** The overlay, claim menu and final intersection check consider the whole selected chunk. Temporary Stargate horizon sensors do not occupy land or influence land prices.
+- **Renew Zones:** Renew zones are configurable special zones that reset fully contained chunk parts on a persisted hourly interval. The coverage check allows the standard 0.01-unit inset that keeps neighboring Land Claim areas from overlapping. Boundary parts and failed resets are logged with coordinates. Incomplete or interrupted resets pause automatic renewal until an administrator reviews the log and resumes the zone in renew-zone management. The hourly scheduler starts after the first player joins a server session, so world data is loaded before reset checks run. Admins can create them from the special-zone radial menu and edit the interval with `/lc config` or the admin radial zone configuration action.
 - **UI-based Permissions:** Manage who has access to your claimed areas directly in-game.
 - **Claim Sales:** Claim sale listings are stored with owner, area, price, listing time, buyer, purchase time, and status. When `allowClaimSale=true`, owners can list an owned area for sale or withdraw its active sale listing from the radial area menu. Active sale areas show a shared Tools indicator, and buyers see listed areas in the current chunk overlay and can buy them through Wallet-backed settlement. A completed purchase withdraws the buyer payment, clears old area permissions, assigns the buyer as the only owner, credits the seller, and rolls back on failure.
 - **Recently Online Players:** The permission UI can also list players who were online recently, even if they are offline now.
@@ -97,7 +98,7 @@ All settings can be adjusted in the `settings.<world>.json` file located in the 
 | `renewZoneDefaultIntervalHours`     | `24` | Default interval in hours for newly created renew zones. |
 | `renewZoneResetAnnouncementTarget`  | `none` | Who receives renew-zone reset announcements: `none`, `all`, or `admins`. |
 | `renewZoneResetBaseDelaySeconds`    | `2` | Minimum delay before processing the next due renew zone. |
-| `renewZoneResetDelayPerChunkMillis` | `25` | Additional delay per reset chunk column before the next due renew zone. |
+| `renewZoneResetDelayPerChunkMillis` | `25` | Additional delay per reset chunk part before the next due renew zone. |
 | `renewZoneResetMaxDelaySeconds`     | `60` | Upper limit for the delay between due renew zones. |
 | `allowClaimSale`                    | `false` | Enables owner sale listings and Wallet-backed claim purchases when Wallet is installed. |
 | `allowClaimBuyExceedLimit`          | `false` | Allows claim purchases to exceed the buyer's normal claim limit. Keep disabled unless this is intentional. |

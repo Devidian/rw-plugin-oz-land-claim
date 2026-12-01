@@ -152,7 +152,9 @@ public final class LandPriceService {
         Set<Vector3i> result = new HashSet<>();
         if (areas == null) return result;
         for (Area area : areas) {
-            if (area != null) result.addAll(ChunkClaimUtil.areaToChunks(area));
+            if (area != null && !de.omegazirkel.risingworld.landclaim.ClaimAreaOverlap.isEventSensor(area)) {
+                result.addAll(ChunkClaimUtil.areaToChunks(area));
+            }
         }
         return result;
     }

@@ -82,7 +82,7 @@
       },
       "renew": {
         "zone": {
-          "reset": "Renew zone \u003ccolor\u003dyellow\u003ePH_AREA_NAME\u003c/color\u003e was renewed. Reset chunk columns: \u003ccolor\u003dyellow\u003ePH_RESET_COUNT\u003c/color\u003e."
+          "reset": "Renew zone \u003ccolor\u003dyellow\u003ePH_AREA_NAME\u003c/color\u003e was renewed. Reset chunk parts: \u003ccolor\u003dyellow\u003ePH_RESET_COUNT\u003c/color\u003e."
         }
       }
     },
@@ -466,7 +466,7 @@
       },
       "renew": {
         "zone": {
-          "reset": "Renew zone `PH_AREA_NAME` (`PH_AREA_ID`) was renewed. Reset chunk columns: `PH_RESET_COUNT`."
+          "reset": "Renew zone `PH_AREA_NAME` (`PH_AREA_ID`) was renewed. Reset chunk parts: `PH_RESET_COUNT`."
         }
       }
     },
@@ -616,11 +616,11 @@
       "zone": {
         "management": {
           "title": "Renew-zone management", "subtitle": "Configure and trigger all renaturation zones.",
-          "legend": "✎ rename, ◷ change interval, ▶ renew now.", "tab": "Renew zones", "enabled": "Automatic renewal enabled",
+          "legend": "✎ rename, ◷ change interval, ▶ renew now, ✓ resume after review.", "tab": "Renew zones", "enabled": "Automatic renewal enabled",
           "all": { "interval": "Set all intervals", "reset": "Renew all now" },
           "th": { "area": "Area", "interval": "Hours", "next": "Next renewal", "actions": "Actions" },
-          "empty": "No renew zones configured.", "missing": "Missing area", "rename": "Rename renew zone", "interval": "Renew interval (hours)",
-          "confirm": { "title": "Confirm renewal", "one": "Renew this zone now?", "all": "Renew every configured zone now?", "interval": "Apply this interval to every configured renew zone?" }
+          "review": "Review required", "incomplete": "Renew zone #PH_AREA_ID reset incomplete. Review server log. Automatic renewal paused.", "empty": "No renew zones configured.", "missing": "Missing area", "rename": "Rename renew zone", "interval": "Renew interval (hours)",
+          "confirm": { "title": "Confirm renewal", "review": "Have you reviewed the partial reset and server log? Resume automatic renewal?", "one": "Renew this zone now?", "all": "Renew every configured zone now?", "interval": "Apply this interval to every configured renew zone?" }
         },
         "config": {
           "invalid": {

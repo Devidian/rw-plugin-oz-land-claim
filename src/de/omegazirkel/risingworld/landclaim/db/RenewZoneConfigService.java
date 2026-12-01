@@ -65,6 +65,7 @@ public class RenewZoneConfigService {
 
     public List<RenewZoneConfig> dueAt(long nowMs) {
         return list().stream()
+                .filter(config -> !requiresReview(config.areaId()))
                 .filter(config -> config.intervalHours() > 0)
                 .filter(config -> config.lastResetAt() <= 0
                         || config.lastResetAt() + config.intervalHours() * 3_600_000L <= nowMs)
@@ -97,6 +98,46 @@ public class RenewZoneConfigService {
             return null;
         }
         return find(areaId).orElse(null);
+    }
+
+    /** A persisted guard prevents automatic retries after interruption or partial reset. */
+    public boolean beginReset(long areaId) {
+        String sql = "INSERT OR IGNORE INTO renewZoneReview(world, area_id) VALUES (?, ?)";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, world);
+            statement.setLong(2, areaId);
+            return statement.executeUpdate() == 1;
+        } catch (SQLException ex) {
+            LandClaim.logger().error("Could not guard renew zone reset: " + ex.getMessage());
+            return false;
+        }
+    }
+
+    public boolean requiresReview(long areaId) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT 1 FROM renewZoneReview WHERE world = ? AND area_id = ?")) {
+            statement.setString(1, world);
+            statement.setLong(2, areaId);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next();
+            }
+        } catch (SQLException ex) {
+            LandClaim.logger().error("Could not check renew zone guard: " + ex.getMessage());
+            return true;
+        }
+    }
+
+    /** Called only after an administrator has reviewed a partial or interrupted reset. */
+    public boolean clearReview(long areaId) {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "DELETE FROM renewZoneReview WHERE world = ? AND area_id = ?")) {
+            statement.setString(1, world);
+            statement.setLong(2, areaId);
+            return statement.executeUpdate() == 1;
+        } catch (SQLException ex) {
+            LandClaim.logger().error("Could not clear renew zone guard: " + ex.getMessage());
+            return false;
+        }
     }
 
     public boolean markReset(long areaId, long resetAt) {
@@ -158,6 +199,7 @@ public class RenewZoneConfigService {
                 + ");";
         try (Statement statement = connection.createStatement()) {
             statement.execute(sql);
+            statement.execute("CREATE TABLE IF NOT EXISTS renewZoneReview (world TEXT NOT NULL, area_id BIGINT NOT NULL, PRIMARY KEY(world, area_id))");
             statement.execute("CREATE INDEX IF NOT EXISTS idx_renewZoneConfigs_world_interval ON "
                     + TABLE + "(world, interval_hours, last_reset_at);");
         }

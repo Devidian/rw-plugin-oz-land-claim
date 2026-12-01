@@ -220,8 +220,13 @@ public class ChunkClaimUtil {
         // 2. Check area is unclaimed
         Area existing = isAreaIntersecting(area);
         if (existing != null) {
-            if (callback != null)
+            if (callback != null) {
+                logger().warn("Claim rejected for chunk " + area.getStartChunkPosition()
+                        + " because it intersects area #" + existing.getID()
+                        + " (" + existing.getName() + ") from " + existing.getStartPosition()
+                        + " to " + existing.getEndPosition() + " with priority " + existing.getPriority());
                 callback.onCall(t().get("tc.claim.error.occupied", p));
+            }
             return false;
         }
 
@@ -318,7 +323,15 @@ public class ChunkClaimUtil {
     }
 
     public Area isAreaIntersecting(Area area) {
-        return AreaUtils.isAreaIntersecting(area);
+        if (area == null) return null;
+        Area[] areas = Server.getAllAreas();
+        if (areas == null) throw new IllegalStateException("Cannot check claim availability: server areas unavailable");
+        for (Area existing : areas) {
+            if (existing != null && !ClaimAreaOverlap.isEventSensor(existing)
+                    && ClaimAreaOverlap.mayIntersect(existing, area)
+                    && existing.intersects(area)) return existing;
+        }
+        return null;
     }
 
     /**

@@ -78,6 +78,22 @@ public class RenewZoneConfigServiceTest {
         }
     }
 
+    @Test
+    public void interruptedResetRequiresReviewAcrossServiceRestart() throws Exception {
+        try (Connection connection = database()) {
+            RenewZoneConfigService service = new RenewZoneConfigService(connection, "world");
+            service.save(42L, 1, 0L);
+            assertTrue(service.beginReset(42L));
+            assertFalse(service.beginReset(42L));
+
+            RenewZoneConfigService restarted = new RenewZoneConfigService(connection, "world");
+            assertTrue(restarted.requiresReview(42L));
+            assertTrue(restarted.dueAt(10_000_000L).isEmpty());
+            assertTrue(restarted.clearReview(42L));
+            assertEquals(1, restarted.dueAt(10_000_000L).size());
+        }
+    }
+
     private static Connection database() throws Exception {
         return DriverManager.getConnection("jdbc:sqlite::memory:");
     }

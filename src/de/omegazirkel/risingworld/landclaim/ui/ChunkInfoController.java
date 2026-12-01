@@ -4,6 +4,7 @@ import java.util.Map;
 
 import de.omegazirkel.risingworld.LandClaim;
 import de.omegazirkel.risingworld.landclaim.ChunkClaimUtil;
+import de.omegazirkel.risingworld.landclaim.ClaimAreaOverlap;
 import de.omegazirkel.risingworld.landclaim.ClaimModePolicy;
 import de.omegazirkel.risingworld.landclaim.ClaimMode;
 import de.omegazirkel.risingworld.landclaim.PluginSettings;
@@ -23,6 +24,10 @@ public class ChunkInfoController {
     private final TimeMeasurementOverlay timeMeasurementOverlay;
     private final PluginSettings s = PluginSettings.getInstance();
     private final ChunkClaimUtil ccu;
+    private Vector3i checkedChunk;
+    private long checkedAt;
+    private boolean areaOccupied;
+    private boolean cityPrivateClaim;
 
     private final I18n t() {
         return I18n.getInstance(LandClaim.name);
@@ -78,7 +83,7 @@ public class ChunkInfoController {
                 + "<b>" + t().get("tc.time.measurement.chunk", player) + ":</b> " + formatElapsed(chunkTime);
         if (isOwner()) {
             text += "\n<b>" + t().get("tc.time.measurement.zone", player) + ":</b> "
-                    + formatElapsed(ccu.playerTimeInOwnedAreaMs(player, player.getCurrentArea()));
+                    + formatElapsed(ccu.playerTimeInOwnedAreaMs(player, ClaimAreaOverlap.currentClaimArea(player)));
         }
         timeMeasurementOverlay.update(player, text);
     }
@@ -115,9 +120,8 @@ public class ChunkInfoController {
                     .replace("PH_PLAYER_NAME", getOwnerName())
                     .replace("PH_AREA_NAME", getAreaName());
         }
-        boolean cityPrivateClaim = ClaimModePolicy.current() == ClaimMode.CITY && !player.isAdmin()
-                && ccu.isCityPrivateClaimLocationAllowed(
-                        ChunkClaimUtil.getVirtualAreaFromChunkVector(getChunkPos()));
+        refreshClaimAvailability();
+        if (areaOccupied) return t().get("tc.claim.error.occupied", player);
         if (ClaimModePolicy.current() == ClaimMode.CITY && !player.isAdmin() && !cityPrivateClaim) {
             return t().get("tc.chunkinfo.city.only", player);
         }
@@ -188,7 +192,7 @@ public class ChunkInfoController {
 
     private String getOwnerName() {
         String ownerName = null;
-        Area currentArea = player.getCurrentArea();
+        Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
         if (currentArea == null)
             return "No area found";
         Map<Integer, String> areaPermissions = currentArea.getAllPlayerPermissions();
@@ -206,7 +210,7 @@ public class ChunkInfoController {
     }
 
     private String getAreaName() {
-        Area currentArea = player.getCurrentArea();
+        Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
         if (currentArea == null || currentArea.getName() == null || currentArea.getName().isBlank()) {
             return "N/A";
         }
@@ -214,12 +218,30 @@ public class ChunkInfoController {
     }
 
     private boolean isClaimed() {
-        Area currentArea = player.getCurrentArea();
+        Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
         return currentArea != null;
     }
 
+    private void refreshClaimAvailability() {
+        Vector3i chunk = getChunkPos();
+        long now = System.currentTimeMillis();
+        if (checkedChunk != null && checkedChunk.equals(chunk) && now >= checkedAt && now - checkedAt < 3_000) {
+            return;
+        }
+        Area target = ChunkClaimUtil.getVirtualAreaFromChunkVector(chunk);
+        try {
+            areaOccupied = ccu.isAreaIntersecting(target) != null;
+            cityPrivateClaim = ClaimModePolicy.current() == ClaimMode.CITY && !player.isAdmin()
+                    && ccu.isCityPrivateClaimLocationAllowed(target);
+            checkedChunk = chunk.copy();
+            checkedAt = now;
+        } finally {
+            target.destroy();
+        }
+    }
+
     private boolean isOwner() {
-        Area currentArea = player.getCurrentArea();
+        Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
         String areaPermission = currentArea == null ? null : currentArea.getPlayerPermission(player);
         if (areaPermission == null || currentArea == null) {
             return false;
@@ -241,7 +263,7 @@ public class ChunkInfoController {
     }
 
     private ClaimSaleListing activeSaleListing() {
-        Area currentArea = player.getCurrentArea();
+        Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
         if (!ClaimModePolicy.salesAvailable(s.allowClaimSale, walletAvailable()) || currentArea == null
                 || LandClaim.claimSaleListingService() == null) {
             return null;
@@ -260,7 +282,7 @@ public class ChunkInfoController {
     }
 
     private String handleSpecialArea() {
-        Area currentArea = player.getCurrentArea();
+        Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
         if (currentArea == null)
             return null;
         String areaName = currentArea.getName();

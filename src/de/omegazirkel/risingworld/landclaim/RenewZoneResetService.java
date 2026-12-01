@@ -1,7 +1,5 @@
 package de.omegazirkel.risingworld.landclaim;
 
-import java.util.HashSet;
-import java.util.Set;
 
 import de.omegazirkel.risingworld.LandClaim;
 import de.omegazirkel.risingworld.landclaim.db.RenewZoneConfig;
@@ -11,9 +9,14 @@ import net.risingworld.api.Server;
 import net.risingworld.api.World;
 import net.risingworld.api.objects.Area;
 import net.risingworld.api.objects.Player;
+import net.risingworld.api.utils.Utils.ChunkUtils;
 import net.risingworld.api.utils.Vector3i;
+import net.risingworld.api.utils.Vector3f;
 
 public class RenewZoneResetService {
+
+    // OZ Tools' AreaUtils.chunksToArea leaves this gap to prevent adjacent claims from overlapping.
+    private static final float CHUNK_AREA_EDGE_INSET = 0.01f;
 
     private final RenewZoneConfigService configService;
     private final PluginSettings settings;
@@ -60,29 +63,107 @@ public class RenewZoneResetService {
             }
             return new RenewZoneResetResult(1, 0, 0, removed ? 1 : 0);
         }
-        int resetCount = resetAreaColumns(area);
-        configService.markReset(config.areaId(), nowMs);
+        if (!configService.beginReset(config.areaId())) {
+            LandClaim.logger().warn("Renew zone #" + config.areaId() + " requires review or could not be guarded; reset skipped");
+            return new RenewZoneResetResult(1, 0, 0, 0);
+        }
+        ResetParts result;
+        try {
+            result = resetAreaParts(area);
+        } catch (RuntimeException ex) {
+            LandClaim.logger().error("Renew zone #" + config.areaId()
+                    + " reset interrupted; automatic renewal is paused pending review: " + ex);
+            notifyIncomplete(config.areaId());
+            return new RenewZoneResetResult(1, 0, 0, 0);
+        }
+        if (result.skipped() > 0 || result.failed() > 0) {
+            LandClaim.logger().warn("Renew zone #" + config.areaId() + " reset incomplete: "
+                    + result.reset() + " parts reset, " + result.skipped() + " boundary parts skipped, "
+                    + result.failed() + " failed. Automatic renewal is paused pending review.");
+            notifyIncomplete(config.areaId());
+            return new RenewZoneResetResult(1, 0, result.reset(), 0);
+        }
+        if (!configService.markReset(config.areaId(), nowMs) || !configService.clearReview(config.areaId())) {
+            LandClaim.logger().error("Renew zone #" + config.areaId() + " reset completed but scheduling state could not be saved; review required");
+            return new RenewZoneResetResult(1, 0, result.reset(), 0);
+        }
         LandClaim.logger().info("Renew zone reset completed for area " + areaName(area)
-                + " (#" + area.getID() + "), reset chunk columns: " + resetCount);
-        announceReset(area, resetCount);
+                + " (#" + area.getID() + "), reset chunk parts: " + result.reset());
+        announceReset(area, result.reset());
         Area3DUtils.updateAreaFramesForAllPlayers();
-        return new RenewZoneResetResult(1, 1, resetCount, 0);
+        return new RenewZoneResetResult(1, 1, result.reset(), 0);
     }
 
-    private int resetAreaColumns(Area area) {
-        Set<String> resetColumns = new HashSet<>();
-        for (Vector3i chunk : ChunkClaimUtil.areaToChunks(area)) {
-            resetColumns.add(chunk.x + ":" + chunk.z);
-        }
-        int resetCount = 0;
-        for (String key : resetColumns) {
-            String[] parts = key.split(":");
-            if (parts.length == 2 && World.resetChunk(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]))) {
-                resetCount++;
+    private void notifyIncomplete(long areaId) {
+        for (Player player : Server.getAllPlayers()) {
+            if (player.isAdmin()) {
+                player.sendTextMessage(I18n.getInstance(LandClaim.name).get("tc.renew.zone.management.incomplete", player)
+                        .replace("PH_AREA_ID", String.valueOf(areaId)));
             }
         }
-        return resetCount;
     }
+
+    private ResetParts resetAreaParts(Area area) {
+        Vector3f start = area.getStartPosition();
+        Vector3f end = area.getEndPosition();
+        Vector3i partSize = new Vector3i(ChunkUtils.CHUNK_SIZE_X, ChunkUtils.CHUNK_SIZE_Y, ChunkUtils.CHUNK_SIZE_Z);
+        int reset = 0;
+        int skipped = 0;
+        int failed = 0;
+        Vector3i first = area.getStartChunkPosition();
+        Vector3i last = area.getEndChunkPosition();
+        for (long x = Math.min(first.x, last.x); x <= Math.max(first.x, last.x); x++) {
+            for (long y = Math.min(first.y, last.y); y <= Math.max(first.y, last.y); y++) {
+                for (long z = Math.min(first.z, last.z); z <= Math.max(first.z, last.z); z++) {
+                    Vector3i chunk = new Vector3i((int) x, (int) y, (int) z);
+                    if (!overlaps(start, end, chunk, partSize)) {
+                        continue;
+                    }
+                    if (!fullyContained(start, end, chunk, partSize)) {
+                        skipped++;
+                        LandClaim.logger().warn("Renew zone #" + area.getID() + " skipped boundary chunk part " + chunk);
+                    } else if (World.resetChunkPart(chunk.x, chunk.y, chunk.z)) {
+                        reset++;
+                    } else {
+                        failed++;
+                        LandClaim.logger().warn("Renew zone #" + area.getID() + " failed to reset chunk part " + chunk);
+                    }
+                }
+            }
+        }
+        if (reset + skipped + failed == 0) {
+            LandClaim.logger().warn("Renew zone #" + area.getID() + " has no resettable volume");
+            failed++;
+        }
+        return new ResetParts(reset, skipped, failed);
+    }
+
+    private static boolean overlaps(Vector3f start, Vector3f end, Vector3i chunk, Vector3i size) {
+        return overlapsAxis(start.x, end.x, chunk.x, size.x)
+                && overlapsAxis(start.y, end.y, chunk.y, size.y)
+                && overlapsAxis(start.z, end.z, chunk.z, size.z);
+    }
+
+    private static boolean overlapsAxis(float start, float end, int chunk, int size) {
+        return Math.min(start, end) < ((double) chunk + 1) * size
+                && Math.max(start, end) > (double) chunk * size;
+    }
+
+    static boolean fullyContained(Vector3f start, Vector3f end, Vector3i chunk, Vector3i size) {
+        return containsAxis(start.x, end.x, chunk.x, size.x)
+                && containsAxis(start.y, end.y, chunk.y, size.y)
+                && containsAxis(start.z, end.z, chunk.z, size.z);
+    }
+
+    private static boolean containsAxis(float start, float end, int chunk, int size) {
+        float lowerBound = (float) ((double) chunk * size);
+        float upperBound = (float) (((double) chunk + 1) * size);
+        return Float.isFinite(start) && Float.isFinite(end)
+                && Math.min(start, end) <= lowerBound + CHUNK_AREA_EDGE_INSET
+                && Math.max(start, end) >= upperBound - CHUNK_AREA_EDGE_INSET;
+    }
+
+    private record ResetParts(int reset, int skipped, int failed) { }
 
     private void announceReset(Area area, int resetCount) {
         I18n t = I18n.getInstance(LandClaim.name);

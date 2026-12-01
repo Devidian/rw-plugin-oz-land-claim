@@ -100,7 +100,7 @@ public class Area3DUtils {
         int chunkRadius = LandClaimPlayerPluginSettings.areaFrameChunkRadius(player);
         Set<Long> visibleAreaIds = new HashSet<>();
         for (Area area : areas) {
-            if (area == null)
+            if (area == null || ClaimAreaOverlap.isEventSensor(area))
                 continue;
             if (!AreaFrameVisibility.intersectsChunkRadius(
                     playerChunk,

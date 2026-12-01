@@ -136,6 +136,14 @@ class LandClaimRuntime extends Plugin {
         return instance;
     }
 
+    public Long satelliteFrameVersion(net.risingworld.api.objects.Player player) {
+        return de.omegazirkel.risingworld.landclaim.SatelliteFrameStatus.snapshot(player);
+    }
+
+    public boolean withSatelliteFrameVersion(net.risingworld.api.objects.Player player, long version, Runnable action) {
+        return de.omegazirkel.risingworld.landclaim.SatelliteFrameStatus.runIfCurrent(player, version, action);
+    }
+
     @Override
     public void onEnable() {
         instance = (LandClaim) this;
@@ -223,6 +231,10 @@ class LandClaimRuntime extends Plugin {
                     ps.erasePlayer(dbId);
                     return true;
                 });
+
+        for (Player player : Server.getAllPlayers()) {
+            de.omegazirkel.risingworld.landclaim.SatelliteFrameStatus.initialize(player);
+        }
 
         logger().info("✅ " + this.getName() + " Plugin is enabled version:" + this.getDescription("version"));
     }
@@ -422,7 +434,7 @@ class LandClaimRuntime extends Plugin {
             if (result.zonesChecked() > 0) {
                 logger().info("Renew zone reset check completed. Checked: " + result.zonesChecked()
                         + ", reset: " + result.zonesReset()
-                        + ", chunk columns reset: " + result.chunksReset()
+                        + ", chunk parts reset: " + result.chunksReset()
                         + ", stale configs removed: " + result.staleConfigsRemoved());
                 nextRenewZoneCheckMs = nowMs + renewZoneResetDelayMs(result.chunksReset());
             } else {
@@ -611,6 +623,8 @@ class LandClaimRuntime extends Plugin {
             player.setAttribute("oz.landclaim.areaFrames", new ConcurrentHashMap<Long, Area3D>());
         if (!player.hasAttribute("oz.landclaim.currentAreaFrame"))
             player.setAttribute("oz.landclaim.currentAreaFrame", null);
+
+        de.omegazirkel.risingworld.landclaim.SatelliteFrameStatus.initialize(player);
 
         // updated Area3D frames if needed
         if ((Boolean) player.getAttribute(LandClaimPlayerPluginSettings.SHOW_CURRENT_CHUNK_FRAME_KEY))

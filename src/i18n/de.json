@@ -82,7 +82,7 @@
       },
       "renew": {
         "zone": {
-          "reset": "Renaturierungszone \u003ccolor\u003dyellow\u003ePH_AREA_NAME\u003c/color\u003e wurde erneuert. Zurueckgesetzte Chunk-Spalten: \u003ccolor\u003dyellow\u003ePH_RESET_COUNT\u003c/color\u003e."
+          "reset": "Renaturierungszone \u003ccolor\u003dyellow\u003ePH_AREA_NAME\u003c/color\u003e wurde erneuert. Zurueckgesetzte Chunk-Teile: \u003ccolor\u003dyellow\u003ePH_RESET_COUNT\u003c/color\u003e."
         }
       }
     },
@@ -466,7 +466,7 @@
       },
       "renew": {
         "zone": {
-          "reset": "Renaturierungszone `PH_AREA_NAME` (`PH_AREA_ID`) wurde erneuert. Zurueckgesetzte Chunk-Spalten: `PH_RESET_COUNT`."
+          "reset": "Renaturierungszone `PH_AREA_NAME` (`PH_AREA_ID`) wurde erneuert. Zurueckgesetzte Chunk-Teile: `PH_RESET_COUNT`."
         }
       }
     },
@@ -616,11 +616,11 @@
       "zone": {
         "management": {
           "title": "Renaturierungsverwaltung", "subtitle": "Alle Renaturierungszonen konfigurieren und ausführen.",
-          "legend": "✎ umbenennen, ◷ Zeit ändern, ▶ jetzt renaturieren.", "tab": "Renaturierungszonen", "enabled": "Automatische Renaturierung aktiv",
+          "legend": "✎ umbenennen, ◷ Zeit ändern, ▶ jetzt renaturieren, ✓ nach Prüfung fortsetzen.", "tab": "Renaturierungszonen", "enabled": "Automatische Renaturierung aktiv",
           "all": { "interval": "Alle Zeiten setzen", "reset": "Alle jetzt renaturieren" },
           "th": { "area": "Bereich", "interval": "Stunden", "next": "Nächste Renaturierung", "actions": "Aktionen" },
-          "empty": "Keine Renaturierungszonen konfiguriert.", "missing": "Fehlender Bereich", "rename": "Renaturierungszone umbenennen", "interval": "Renaturierungsintervall (Stunden)",
-          "confirm": { "title": "Renaturierung bestätigen", "one": "Diese Zone jetzt renaturieren?", "all": "Alle konfigurierten Zonen jetzt renaturieren?", "interval": "Diese Zeit für alle konfigurierten Zonen setzen?" }
+          "review": "Prüfung erforderlich", "incomplete": "Renaturierung von Zone #PH_AREA_ID unvollständig. Server-Log prüfen. Automatische Erneuerung pausiert.", "empty": "Keine Renaturierungszonen konfiguriert.", "missing": "Fehlender Bereich", "rename": "Renaturierungszone umbenennen", "interval": "Renaturierungsintervall (Stunden)",
+          "confirm": { "title": "Renaturierung bestätigen", "review": "Wurden der unvollständige Reset und das Server-Log geprüft? Automatische Erneuerung fortsetzen?", "one": "Diese Zone jetzt renaturieren?", "all": "Alle konfigurierten Zonen jetzt renaturieren?", "interval": "Diese Zeit für alle konfigurierten Zonen setzen?" }
         },
         "config": {
           "invalid": {
