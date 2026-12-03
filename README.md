@@ -1,6 +1,6 @@
 # OmegaZirkel Land Claim Plugin for Rising World
 
-**Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.3.2 JAR.
+**Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.4 JAR.
 
 Administrative area release clears stored claims by owner UID and database ID, including offline owners.
 
