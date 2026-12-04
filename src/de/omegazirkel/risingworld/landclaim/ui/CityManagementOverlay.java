@@ -149,8 +149,10 @@ public final class CityManagementOverlay extends BasePluginOverlayWithTabs {
         body.addChild(table);
 
         AdvancedButton previous = AdvancedButtonFactory.defaultButton("<", event -> { offset = Math.max(0, offset - PAGE_SIZE); rebuild(); });
+        previous.setTextTooltip(t().get("tc.tooltip.previous_page", player));
         position(previous, 620, 395, 50, 34); body.addChild(previous);
         AdvancedButton next = AdvancedButtonFactory.defaultButton(">", event -> { if (values.size() == PAGE_SIZE) offset += PAGE_SIZE; rebuild(); });
+        next.setTextTooltip(t().get("tc.tooltip.next_page", player));
         position(next, 730, 395, 50, 34); body.addChild(next);
         body.addChild(label(t().get("tc.ui.city.page", player).replace("PH_PAGE", String.valueOf(offset / PAGE_SIZE + 1)),
                 675, 395, 50, 34));

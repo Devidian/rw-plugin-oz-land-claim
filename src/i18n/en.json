@@ -11,6 +11,19 @@
     }
   },
   "tc": {
+    "tooltip": {
+      "delete_area": "Delete area",
+      "cleanup_area": "Delete area and reset chunks",
+      "previous_page": "Previous page",
+      "next_page": "Next page",
+      "rename_zone": "Rename renew zone",
+      "edit_interval": "Change interval",
+      "renew_zone": "Renew zone now",
+      "resume_renewal": "Resume automatic renewal",
+      "delete_claims": "Delete claims",
+      "cleanup_claims": "Delete claims and reset chunks",
+      "teleport": "Teleport to area"
+    },
     "property": {
       "clearance": {
         "cancel": "Cancel",

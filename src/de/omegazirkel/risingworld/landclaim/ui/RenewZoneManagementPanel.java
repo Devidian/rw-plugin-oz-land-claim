@@ -70,11 +70,11 @@ public final class RenewZoneManagementPanel extends UIElement {
         String name = area == null ? t().get("tc.renew.zone.management.missing", player) + " #" + config.areaId()
                 : (area.getName() == null || area.getName().isBlank() ? "#" + area.getID() : area.getName());
         OZUIElement actions = new OZUIElement(); actions.setSize(100, 100, true);
-        actions.addChild(button("✎", 0, () -> rename(area))); actions.addChild(button("◷", 34, () -> edit(config)));
-        actions.addChild(button("▶", 68, () -> confirm(t().get("tc.renew.zone.management.confirm.one", player), () -> resetter.resetArea(config.areaId(), System.currentTimeMillis()))));
+        actions.addChild(button("✎", "rename_zone", 0, () -> rename(area))); actions.addChild(button("◷", "edit_interval", 34, () -> edit(config)));
+        actions.addChild(button("▶", "renew_zone", 68, () -> confirm(t().get("tc.renew.zone.management.confirm.one", player), () -> resetter.resetArea(config.areaId(), System.currentTimeMillis()))));
         boolean review = configs.requiresReview(config.areaId());
         if (review) {
-            actions.addChild(button("✓", 102, () -> confirm(t().get("tc.renew.zone.management.confirm.review", player),
+            actions.addChild(button("✓", "resume_renewal", 102, () -> confirm(t().get("tc.renew.zone.management.confirm.review", player),
                     () -> configs.clearReview(config.areaId()))));
         }
         long nextReset = config.lastResetAt() + config.intervalHours() * 3_600_000L;
@@ -99,7 +99,12 @@ public final class RenewZoneManagementPanel extends UIElement {
     private void input(String title, String current, net.risingworld.api.callbacks.Callback<String> ok) { player.addUIElement(UIDialogFactory.getTextInput(player, title, current, ok, p -> { }), UITarget.Modal); }
     private void confirm(String text, Runnable action) { player.addUIElement(UIDialogFactory.getConfirmDangerDialogText(player, t().get("tc.renew.zone.management.confirm.title", player), text, 120, accepted -> { if (accepted) { action.run(); rebuild(); } }, p -> { }), UITarget.Modal); }
     private int positive(String value) { try { return Math.max(0, Integer.parseInt(value.trim())); } catch (RuntimeException e) { return 0; } }
-    private AdvancedButton button(String text, float x, Runnable action) { AdvancedButton b = AdvancedButtonFactory.defaultButton(text, e -> action.run()); position(b, x, 5, 28, 22); return b; }
+    private AdvancedButton button(String text, String tooltip, float x, Runnable action) {
+        AdvancedButton button = AdvancedButtonFactory.defaultButton(text, e -> action.run());
+        button.setTextTooltip(t().get("tc.tooltip." + tooltip, player));
+        position(button, x, 5, 28, 22);
+        return button;
+    }
     private TableCell cell(String text, float width) { UILabel l = label(text, 2, 50, 0, 0); l.setTextAlign(TextAnchor.MiddleLeft); l.setPivot(Pivot.MiddleLeft); return new TableCell(l, width); }
     private UILabel label(String text, float x, float y, float width, float height) { UILabel l = new UILabel(text); l.setFontSize(13); l.setPivot(Pivot.UpperLeft); l.setPosition(x, y, false); if (width > 0) l.setSize(width, height, false); return l; }
     private void position(UIElement e, float x, float y, float width, float height) { e.setPivot(Pivot.UpperLeft); e.setPosition(x, y, false); e.setSize(width, height, false); }

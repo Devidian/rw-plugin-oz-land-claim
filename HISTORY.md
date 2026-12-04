@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+## [0.24.2] - 2026-12-04 | Localized action tooltips
+
+- Add German and English tooltips to city pagination, renew-zone actions and administrator cleanup controls.
+
 ## [0.24.1] - 2026-12-01 | Rising World 0.9.4
 
 - Build for Rising World Plugin API 0.9.4.

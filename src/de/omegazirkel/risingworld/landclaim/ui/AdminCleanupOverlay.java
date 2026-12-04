@@ -220,31 +220,32 @@ public class AdminCleanupOverlay extends BasePluginOverlayWithTabs {
     private UIElement ownerActions(OwnerSummary owner) {
         OZUIElement actions = new OZUIElement();
         actions.setSize(100, 100, true);
-        actions.addChild(actionButton("D", 0, () -> confirmOwnerDelete(owner)));
-        actions.addChild(actionButton("C", 36, () -> confirmOwnerCleanup(owner)));
+        actions.addChild(actionButton("D", "delete_claims", 0, () -> confirmOwnerDelete(owner)));
+        actions.addChild(actionButton("C", "cleanup_claims", 36, () -> confirmOwnerCleanup(owner)));
         return actions;
     }
 
     private UIElement areaActions(AreaSummary area) {
         OZUIElement actions = new OZUIElement();
         actions.setSize(100, 100, true);
-        actions.addChild(actionButton("D", 0, () -> confirmAreaDelete(area)));
-        actions.addChild(actionButton("C", 34, () -> confirmAreaCleanup(area)));
-        actions.addChild(actionButton("T", 68, () -> teleport(area)));
+        actions.addChild(actionButton("D", "delete_claims", 0, () -> confirmAreaDelete(area)));
+        actions.addChild(actionButton("C", "cleanup_claims", 34, () -> confirmAreaCleanup(area)));
+        actions.addChild(actionButton("T", "teleport", 68, () -> teleport(area)));
         return actions;
     }
 
     private UIElement specialAreaActions(SpecialAreaSummary area) {
         OZUIElement actions = new OZUIElement();
         actions.setSize(100, 100, true);
-        actions.addChild(actionButton("D", 0, () -> confirmSpecialAreaDelete(area)));
-        actions.addChild(actionButton("C", 34, () -> confirmSpecialAreaCleanup(area)));
-        actions.addChild(actionButton("T", 68, () -> teleport(area)));
+        actions.addChild(actionButton("D", "delete_area", 0, () -> confirmSpecialAreaDelete(area)));
+        actions.addChild(actionButton("C", "cleanup_area", 34, () -> confirmSpecialAreaCleanup(area)));
+        actions.addChild(actionButton("T", "teleport", 68, () -> teleport(area)));
         return actions;
     }
 
-    private UIElement actionButton(String text, float leftPercent, Runnable action) {
+    private UIElement actionButton(String text, String tooltip, float leftPercent, Runnable action) {
         AdvancedButton button = AdvancedButtonFactory.defaultButton(text, event -> action.run());
+        button.setTextTooltip(t().get("tc.tooltip." + tooltip, player));
         button.setPivot(Pivot.UpperLeft);
         button.setPosition(leftPercent, 10, true);
         button.setSize(28, 22, false);

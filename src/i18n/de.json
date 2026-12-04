@@ -11,6 +11,19 @@
     }
   },
   "tc": {
+    "tooltip": {
+      "delete_area": "Bereich löschen",
+      "cleanup_area": "Bereich löschen und Chunks zurücksetzen",
+      "previous_page": "Vorherige Seite",
+      "next_page": "Nächste Seite",
+      "rename_zone": "Renaturierungszone umbenennen",
+      "edit_interval": "Intervall ändern",
+      "renew_zone": "Zone jetzt renaturieren",
+      "resume_renewal": "Automatische Renaturierung fortsetzen",
+      "delete_claims": "Grundstücke löschen",
+      "cleanup_claims": "Grundstücke löschen und Chunks zurücksetzen",
+      "teleport": "Zum Bereich teleportieren"
+    },
     "property": {
       "clearance": {
         "cancel": "Abbrechen",
