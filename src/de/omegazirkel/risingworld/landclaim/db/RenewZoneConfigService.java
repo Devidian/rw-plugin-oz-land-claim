@@ -49,27 +49,44 @@ public class RenewZoneConfigService {
     public List<RenewZoneConfig> list() {
         String sql = "SELECT area_id, interval_hours, last_reset_at FROM " + TABLE
                 + " WHERE world = ? ORDER BY area_id;";
-        List<RenewZoneConfig> configs = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, world);
-            try (ResultSet result = statement.executeQuery()) {
-                while (result.next()) {
-                    configs.add(read(result));
-                }
-            }
+            return readConfigs(statement);
         } catch (SQLException ex) {
             LandClaim.logger().error("Could not list renew zone configs: " + ex.getMessage());
+            return List.of();
         }
-        return configs;
     }
 
     public List<RenewZoneConfig> dueAt(long nowMs) {
-        return list().stream()
-                .filter(config -> !requiresReview(config.areaId()))
-                .filter(config -> config.intervalHours() > 0)
-                .filter(config -> config.lastResetAt() <= 0
-                        || config.lastResetAt() + config.intervalHours() * 3_600_000L <= nowMs)
-                .toList();
+        String sql = """
+                SELECT c.area_id, c.interval_hours, c.last_reset_at
+                FROM renewZoneConfigs c
+                WHERE c.world = ?
+                  AND (c.last_reset_at <= 0 OR c.last_reset_at + max(1, c.interval_hours) * 3600000 <= ?)
+                  AND NOT EXISTS (
+                      SELECT 1 FROM renewZoneReview r WHERE r.world = c.world AND r.area_id = c.area_id
+                  )
+                ORDER BY c.area_id
+                """;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, world);
+            statement.setLong(2, nowMs);
+            return readConfigs(statement);
+        } catch (SQLException ex) {
+            LandClaim.logger().error("Could not list due renew zones: " + ex.getMessage());
+            return List.of();
+        }
+    }
+
+    private List<RenewZoneConfig> readConfigs(PreparedStatement statement) throws SQLException {
+        List<RenewZoneConfig> configs = new ArrayList<>();
+        try (ResultSet result = statement.executeQuery()) {
+            while (result.next()) {
+                configs.add(read(result));
+            }
+        }
+        return configs;
     }
 
     public RenewZoneConfig save(long areaId, int intervalHours, long lastResetAt) {
@@ -137,6 +154,19 @@ public class RenewZoneConfigService {
         } catch (SQLException ex) {
             LandClaim.logger().error("Could not clear renew zone guard: " + ex.getMessage());
             return false;
+        }
+    }
+
+    public int clearAllReviews() {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "DELETE FROM renewZoneReview WHERE world = ? AND area_id IN (SELECT area_id FROM "
+                        + TABLE + " WHERE world = ?)")) {
+            statement.setString(1, world);
+            statement.setString(2, world);
+            return statement.executeUpdate();
+        } catch (SQLException ex) {
+            LandClaim.logger().error("Could not clear renew zone guards: " + ex.getMessage());
+            return -1;
         }
     }
 

@@ -260,6 +260,7 @@ class LandClaimRuntime extends Plugin {
 
     @Override
     public void onDisable() {
+        if (economyIntegration != null) economyIntegration.stopExtraClaimOfferRegistration();
         if (erasureRegistration != null) erasureRegistration.close();
         logger().warn("⚠️ Disabling " + this.getName() + " ...");
         unregisterWebserverExportRoutes();
@@ -437,7 +438,7 @@ class LandClaimRuntime extends Plugin {
                         + ", chunk parts reset: " + result.chunksReset()
                         + ", stale configs removed: " + result.staleConfigsRemoved());
                 nextRenewZoneCheckMs = nowMs + renewZoneResetDelayMs(result.chunksReset());
-            } else {
+            } else if (result.zonesWaitingForChunks() == 0) {
                 nextRenewZoneCheckMs = nextFullHourMs(nowMs);
             }
         });

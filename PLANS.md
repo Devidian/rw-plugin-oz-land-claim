@@ -31,9 +31,17 @@ Discord event thread routing is installed on Development. A controlled Discord e
 ## Renew zone reset safety
 
 - [x] Limit resets to contained chunk parts, account for the standard Land Claim edge inset, and persist a review guard for incomplete runs.
+- [x] Defer zones with unloaded target chunks to the next timer tick and let ready zones proceed. Add a confirmed bulk resume action scoped to the current world.
+- [x] Verify bulk resume and the button layout on Development. On 2026-12-08, the review flag for the overdue Banditenlager (#8800482) cleared without moving its scheduled time. At 11:00 CET, the automatic run reset all four chunk parts and advanced the next due time to 14:00 CET.
 - [ ] Validate boundary, vertical and adjacent preservation on a backed-up Development world.
+- [ ] Observe a due zone with confirmed unloaded chunks waiting across timer ticks. Verify a second loaded zone can renew, then load the first zone and confirm it renews. The Banditenlager run completed at the first hourly check, so the logs do not establish that it waited.
+
+The change is local to OZ Land Claim and uses the existing Rising World 0.9.4 API and review table. For rollback, restore the previous plugin JAR and preserve the current zone database. Restoring the previous behavior reintroduces the risk of pausing unloaded zones.
 
 ## Maintenance
+
+- [x] Confirm one successful extra-claim offer registration after automatic Development reload with Shop starting first.
+- [x] Confirm the extra-claim offer registers after a Development reload where Shop starts after Land Claim. On 2026-12-08, the initial call hit an uninitialized Shop service and the retry registered the offer after both plugins enabled.
 
 City lease confirmation checks stored terms and journals payment before assigning ownership. Shutdown reports failed final claim-cache writes.
 

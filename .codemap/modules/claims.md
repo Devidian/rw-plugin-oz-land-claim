@@ -15,8 +15,8 @@ Claim acquisition, protection and area permissions. Claim records and permission
 - [`AreaPermissionPanel`](../../src/de/omegazirkel/risingworld/landclaim/ui/AreaPermissionPanel.java)
 - [`PermissionFileUtil`](../../src/de/omegazirkel/risingworld/landclaim/PermissionFileUtil.java) delegates copying to Tools. Land Claim owns the packaged templates and selects which files to install.
 
-- [`RenewZoneResetService`](../../src/de/omegazirkel/risingworld/landclaim/RenewZoneResetService.java) resets fully contained three-dimensional chunk parts and accepts the 0.01-unit inset used by shared area creation. A persistent review guard pauses incomplete or interrupted runs.
-- [`RenewZoneConfigService`](../../src/de/omegazirkel/risingworld/landclaim/db/RenewZoneConfigService.java) owns zone scheduling and review guards per world.
+- [`RenewZoneResetService`](../../src/de/omegazirkel/risingworld/landclaim/RenewZoneResetService.java) resets fully contained three-dimensional chunk parts and accepts the 0.01-unit inset used by shared area creation. It checks that every target chunk is loaded before setting the review guard. The scheduler retries unloaded zones on the next timer tick, and the guard pauses incomplete or interrupted runs.
+- [`RenewZoneConfigService`](../../src/de/omegazirkel/risingworld/landclaim/db/RenewZoneConfigService.java) owns zone scheduling and review guards per world. [`RenewZoneManagementPanel`](../../src/de/omegazirkel/risingworld/landclaim/ui/RenewZoneManagementPanel.java) can resume paused zones individually or in bulk.
 
 ## Dependencies
 

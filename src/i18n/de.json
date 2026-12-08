@@ -630,10 +630,12 @@
         "management": {
           "title": "Renaturierungsverwaltung", "subtitle": "Alle Renaturierungszonen konfigurieren und ausführen.",
           "legend": "✎ umbenennen, ◷ Zeit ändern, ▶ jetzt renaturieren, ✓ nach Prüfung fortsetzen.", "tab": "Renaturierungszonen", "enabled": "Automatische Renaturierung aktiv",
-          "all": { "interval": "Alle Zeiten setzen", "reset": "Alle jetzt renaturieren" },
+          "all": { "interval": "Alle Zeiten setzen", "reset": "Alle jetzt renaturieren", "resume": "Alle pausierten Zonen reaktivieren" },
           "th": { "area": "Bereich", "interval": "Stunden", "next": "Nächste Renaturierung", "actions": "Aktionen" },
           "review": "Prüfung erforderlich", "incomplete": "Renaturierung von Zone #PH_AREA_ID unvollständig. Server-Log prüfen. Automatische Erneuerung pausiert.", "empty": "Keine Renaturierungszonen konfiguriert.", "missing": "Fehlender Bereich", "rename": "Renaturierungszone umbenennen", "interval": "Renaturierungsintervall (Stunden)",
-          "confirm": { "title": "Renaturierung bestätigen", "review": "Wurden der unvollständige Reset und das Server-Log geprüft? Automatische Erneuerung fortsetzen?", "one": "Diese Zone jetzt renaturieren?", "all": "Alle konfigurierten Zonen jetzt renaturieren?", "interval": "Diese Zeit für alle konfigurierten Zonen setzen?" }
+          "waiting": "Bei PH_COUNT Zone(n) fehlen geladene Chunks. Lade die betroffenen Zonen und versuche den manuellen Reset erneut.",
+          "resume": { "completed": "PH_COUNT pausierte Zone(n) für die automatische Renaturierung reaktiviert.", "failed": "Pausierte Zonen konnten nicht reaktiviert werden. Prüfe das Server-Log." },
+          "confirm": { "title": "Renaturierung bestätigen", "review": "Wurden der unvollständige Reset und das Server-Log geprüft? Automatische Erneuerung fortsetzen?", "one": "Diese Zone jetzt renaturieren?", "all": "Alle konfigurierten Zonen jetzt renaturieren?", "interval": "Diese Zeit für alle konfigurierten Zonen setzen?", "resume": { "all": "Wurden die pausierten Zonen geprüft? Alle Zonen wieder für die automatische Renaturierung freigeben?" } }
         },
         "config": {
           "invalid": {

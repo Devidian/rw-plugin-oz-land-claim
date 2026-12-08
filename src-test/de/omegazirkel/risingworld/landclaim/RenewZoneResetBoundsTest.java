@@ -1,7 +1,10 @@
 package de.omegazirkel.risingworld.landclaim;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+
+import java.util.List;
 
 import org.junit.Test;
 import net.risingworld.api.utils.Vector3f;
@@ -43,5 +46,16 @@ public class RenewZoneResetBoundsTest {
         assertFalse(RenewZoneResetService.fullyContained(upper, new Vector3f(-63.98f, -127.99f, -63.99f), chunk, PART_SIZE));
         assertFalse(RenewZoneResetService.fullyContained(new Vector3f(-32.01f, -64.02f, -32.01f), lower, chunk, PART_SIZE));
         assertFalse(RenewZoneResetService.fullyContained(upper, new Vector3f(-63.99f, -127.99f, -63.98f), chunk, PART_SIZE));
+    }
+
+    @Test
+    public void resetPlanWaitsForEveryTargetChunkAndIgnoresUnloadedBoundaryChunks() {
+        var plan = RenewZoneResetService.planReset(new Vector3f(0, 0, 0), new Vector3f(65, 64, 32),
+                new Vector3i(0, 0, 0), new Vector3i(2, 1, 1), PART_SIZE);
+
+        assertEquals(List.of(new Vector3i(0, 0, 0), new Vector3i(1, 0, 0)), plan.parts());
+        assertEquals(List.of(new Vector3i(2, 0, 0)), plan.boundary());
+        assertFalse(plan.allChunksLoaded(part -> part.x == 0));
+        assertTrue(plan.allChunksLoaded(part -> part.x < 2));
     }
 }

@@ -1,18 +1,24 @@
 package de.omegazirkel.risingworld.landclaim;
 
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
 import de.omegazirkel.risingworld.LandClaim;
 import de.omegazirkel.risingworld.tools.I18n;
 import net.risingworld.api.Plugin;
+import net.risingworld.api.Timer;
 import net.risingworld.api.objects.Player;
 
 /** Optional, reflection-only bridge to OZ - Shop. */
 final class ShopBridge {
     private static final String SHOP_PLUGIN = "OZ - Shop";
+    private static final String EXTRA_CLAIM_OFFER_ID = "ozlandclaim.extra-claim";
+    private static final int REGISTRATION_RETRIES = 5;
     private final Plugin owner;
+    private Timer registrationTimer;
+    private int retriesRemaining;
 
     ShopBridge(Plugin owner) {
         this.owner = owner;
@@ -30,29 +36,64 @@ final class ShopBridge {
     }
 
     void registerExtraClaimOffer(PluginSettings settings) {
-        if (settings == null || !settings.enableExtraClaimShopOffer || !isAvailable()) return;
+        stopOfferRegistration();
+        if (settings == null || !settings.enableExtraClaimShopOffer || tryRegisterExtraClaimOffer(settings, false)) {
+            return;
+        }
+        retriesRemaining = REGISTRATION_RETRIES;
+        registrationTimer = new Timer(2f, 2f, -1, () -> {
+            boolean lastAttempt = --retriesRemaining == 0;
+            if (!settings.enableExtraClaimShopOffer || tryRegisterExtraClaimOffer(settings, lastAttempt) || lastAttempt) {
+                stopOfferRegistration();
+            }
+        });
+        registrationTimer.start();
+    }
+
+    void stopOfferRegistration() {
+        if (registrationTimer != null) {
+            registrationTimer.kill();
+            registrationTimer = null;
+        }
+    }
+
+    private boolean tryRegisterExtraClaimOffer(PluginSettings settings, boolean lastAttempt) {
+        Plugin shop = shop();
+        if (shop == null) return false;
         try {
-            Class<?> callbackType = Class.forName("de.omegazirkel.risingworld.shop.ShopPurchaseCallback");
-            Class<?> priceResolverType = Class.forName("de.omegazirkel.risingworld.shop.ShopPriceResolver");
-            Class<?> localizationType = Class.forName("de.omegazirkel.risingworld.shop.ShopOfferLocalization");
+            ClassLoader loader = shop.getClass().getClassLoader();
+            Class<?> callbackType = loader.loadClass("de.omegazirkel.risingworld.shop.ShopPurchaseCallback");
+            Class<?> priceResolverType = loader.loadClass("de.omegazirkel.risingworld.shop.ShopPriceResolver");
+            Class<?> localizationType = loader.loadClass("de.omegazirkel.risingworld.shop.ShopOfferLocalization");
             Object callback = Proxy.newProxyInstance(callbackType.getClassLoader(), new Class<?>[] { callbackType },
                     extraClaimCallback());
             Object priceResolver = Proxy.newProxyInstance(priceResolverType.getClassLoader(),
                     new Class<?>[] { priceResolverType }, extraClaimPriceResolver(settings));
             Object localization = Proxy.newProxyInstance(localizationType.getClassLoader(),
                     new Class<?>[] { localizationType }, extraClaimLocalization());
-            Object result = call("registerOffer", new Class<?>[] { String.class, String.class, String.class,
+            Method register = shop.getClass().getMethod("registerOffer", String.class, String.class, String.class,
                     long.class, String.class, String.class, String.class, callbackType, priceResolverType,
-                    localizationType }, "ozlandclaim.extra-claim", "Extra claim capacity",
+                    localizationType);
+            Object result = register.invoke(shop, EXTRA_CLAIM_OFFER_ID, "Extra claim capacity",
                     "Adds one extra LandClaim claim capacity.", Math.max(0, settings.extraClaimBasePrice),
                     settings.extraClaimShopCurrencyIdentifier, "zone-visibility-owned-on", LandClaim.name, callback,
                     priceResolver, localization);
-            if (!resultSuccess(result)) {
-                LandClaim.logger().warn("Could not register LandClaim extra-claim Shop offer: " + resultMessage(result));
+            if (resultSuccess(result)) {
+                LandClaim.logger().info("Registered Land Claim extra-claim Shop offer " + EXTRA_CLAIM_OFFER_ID);
+            } else {
+                LandClaim.logger().warn("Could not register Land Claim extra-claim Shop offer: " + resultMessage(result));
             }
+        } catch (InvocationTargetException ex) {
+            // Shop can be discoverable before its new service exists during a plugin reload.
+            if (!lastAttempt) {
+                LandClaim.logger().debug("Retrying Land Claim extra-claim Shop offer registration: " + ex.getCause());
+                return false;
+            }
+            LandClaim.logger().warn("Could not register Land Claim extra-claim Shop offer after retries: " + ex.getCause());
         } catch (ReflectiveOperationException ex) {
-            LandClaim.logger().warn("Could not register LandClaim extra-claim Shop offer: " + ex.getMessage());
+            LandClaim.logger().warn("Could not register Land Claim extra-claim Shop offer: " + ex);
         }
+        return true;
     }
 
     private InvocationHandler extraClaimLocalization() {

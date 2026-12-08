@@ -630,10 +630,12 @@
         "management": {
           "title": "Renew-zone management", "subtitle": "Configure and trigger all renaturation zones.",
           "legend": "✎ rename, ◷ change interval, ▶ renew now, ✓ resume after review.", "tab": "Renew zones", "enabled": "Automatic renewal enabled",
-          "all": { "interval": "Set all intervals", "reset": "Renew all now" },
+          "all": { "interval": "Set all intervals", "reset": "Renew all now", "resume": "Resume all paused zones" },
           "th": { "area": "Area", "interval": "Hours", "next": "Next renewal", "actions": "Actions" },
           "review": "Review required", "incomplete": "Renew zone #PH_AREA_ID reset incomplete. Review server log. Automatic renewal paused.", "empty": "No renew zones configured.", "missing": "Missing area", "rename": "Rename renew zone", "interval": "Renew interval (hours)",
-          "confirm": { "title": "Confirm renewal", "review": "Have you reviewed the partial reset and server log? Resume automatic renewal?", "one": "Renew this zone now?", "all": "Renew every configured zone now?", "interval": "Apply this interval to every configured renew zone?" }
+          "waiting": "PH_COUNT zone(s) have unloaded chunks. Load the affected zones and retry the manual reset.",
+          "resume": { "completed": "Automatic renewal resumed for PH_COUNT paused zone(s).", "failed": "Could not resume paused zones. Check the server log." },
+          "confirm": { "title": "Confirm renewal", "review": "Have you reviewed the partial reset and server log? Resume automatic renewal?", "one": "Renew this zone now?", "all": "Renew every configured zone now?", "interval": "Apply this interval to every configured renew zone?", "resume": { "all": "Have you reviewed the paused zones? Resume automatic renewal for all zones?" } }
         },
         "config": {
           "invalid": {

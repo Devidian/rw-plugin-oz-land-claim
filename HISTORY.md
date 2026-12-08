@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+## [0.24.3] - 2026-12-08 | Renew zone and Shop reload fixes
+
+- Defer automatic renewals until the target chunks are loaded while allowing other ready zones to proceed.
+- Add a confirmed admin action to resume all paused renew zones in the current world.
+- Retry extra claim capacity offer registration when OZ Shop is still starting after a plugin reload.
+
 ## [0.24.2] - 2026-12-04 | Localized action tooltips
 
 - Add German and English tooltips to city pagination, renew-zone actions and administrator cleanup controls.

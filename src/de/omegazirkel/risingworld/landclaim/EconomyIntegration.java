@@ -155,6 +155,10 @@ public class EconomyIntegration {
         shopBridge.registerExtraClaimOffer(settings);
     }
 
+    public void stopExtraClaimOfferRegistration() {
+        shopBridge.stopOfferRegistration();
+    }
+
     public WalletOperationResult withdrawDefault(int playerDbId, long value, String reason) {
         WalletBridge.WalletCallResult result = walletBridge.withdrawDefault(playerDbId, value, reason, LandClaim.name);
         return new WalletOperationResult(result.success(), result.message());

@@ -94,6 +94,27 @@ public class RenewZoneConfigServiceTest {
         }
     }
 
+    @Test
+    public void resumesConfiguredZonesOnlyInCurrentWorldWithoutChangingTheirSchedule() throws Exception {
+        try (Connection connection = database()) {
+            RenewZoneConfigService world = new RenewZoneConfigService(connection, "world");
+            RenewZoneConfigService otherWorld = new RenewZoneConfigService(connection, "other-world");
+            world.save(42L, 1, 1_000L);
+            world.save(43L, 2, 2_000L);
+            otherWorld.save(42L, 1, 3_000L);
+            assertTrue(world.beginReset(42L));
+            assertTrue(world.beginReset(43L));
+            assertTrue(otherWorld.beginReset(42L));
+            assertTrue(world.dueAt(3_601_000L).isEmpty());
+
+            assertEquals(2, world.clearAllReviews());
+            assertEquals(List.of(new RenewZoneConfig(42L, 1, 1_000L)), world.dueAt(3_601_000L));
+            assertEquals(new RenewZoneConfig(43L, 2, 2_000L), world.find(43L).orElseThrow());
+            assertTrue(otherWorld.requiresReview(42L));
+            assertEquals(0, world.clearAllReviews());
+        }
+    }
+
     private static Connection database() throws Exception {
         return DriverManager.getConnection("jdbc:sqlite::memory:");
     }

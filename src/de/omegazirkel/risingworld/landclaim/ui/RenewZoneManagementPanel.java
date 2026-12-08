@@ -54,6 +54,10 @@ public final class RenewZoneManagementPanel extends UIElement {
         position(interval, 335, 15, 220, 36); addChild(interval);
         AdvancedButton reset = AdvancedButtonFactory.defaultButton(t().get("tc.renew.zone.management.all.reset", player), e -> confirmAll());
         position(reset, 575, 15, 200, 36); addChild(reset);
+        AdvancedButton resume = AdvancedButtonFactory.defaultButton(
+                t().get("tc.renew.zone.management.all.resume", player), e -> confirmResumeAll());
+        position(resume, 795, 15, 245, 36);
+        addChild(resume);
     }
     private void table() {
         TableScrollView table = new TableScrollView(Arrays.asList(t().get("tc.renew.zone.management.th.area", player),
@@ -71,7 +75,9 @@ public final class RenewZoneManagementPanel extends UIElement {
                 : (area.getName() == null || area.getName().isBlank() ? "#" + area.getID() : area.getName());
         OZUIElement actions = new OZUIElement(); actions.setSize(100, 100, true);
         actions.addChild(button("✎", "rename_zone", 0, () -> rename(area))); actions.addChild(button("◷", "edit_interval", 34, () -> edit(config)));
-        actions.addChild(button("▶", "renew_zone", 68, () -> confirm(t().get("tc.renew.zone.management.confirm.one", player), () -> resetter.resetArea(config.areaId(), System.currentTimeMillis()))));
+        actions.addChild(button("▶", "renew_zone", 68, () -> confirm(
+                t().get("tc.renew.zone.management.confirm.one", player),
+                () -> reportWaiting(resetter.resetArea(config.areaId(), System.currentTimeMillis())))));
         boolean review = configs.requiresReview(config.areaId());
         if (review) {
             actions.addChild(button("✓", "resume_renewal", 102, () -> confirm(t().get("tc.renew.zone.management.confirm.review", player),
@@ -95,9 +101,35 @@ public final class RenewZoneManagementPanel extends UIElement {
     }
     private void edit(RenewZoneConfig config) { input(t().get("tc.renew.zone.management.interval", player), String.valueOf(config.intervalHours()), value -> { int hours = positive(value); if (hours > 0) configs.save(config.areaId(), hours, config.lastResetAt()); rebuild(); }); }
     private void editAll() { input(t().get("tc.renew.zone.management.all.interval", player), String.valueOf(settings.renewZoneDefaultIntervalHours), value -> { int hours = positive(value); if (hours > 0) confirm(t().get("tc.renew.zone.management.confirm.interval", player), () -> configs.updateAllIntervals(hours)); }); }
-    private void confirmAll() { confirm(t().get("tc.renew.zone.management.confirm.all", player), () -> resetter.resetAll(System.currentTimeMillis())); }
+    private void confirmAll() {
+        confirm(t().get("tc.renew.zone.management.confirm.all", player),
+                () -> reportWaiting(resetter.resetAll(System.currentTimeMillis())));
+    }
+    private void confirmResumeAll() {
+        confirm(t().get("tc.renew.zone.management.confirm.resume.all", player), () -> {
+            int resumed = resetter.resumeAll();
+            String key = resumed < 0 ? "resume.failed" : "resume.completed";
+            player.sendTextMessage(t().get("tc.renew.zone.management." + key, player)
+                    .replace("PH_COUNT", String.valueOf(resumed)));
+        });
+    }
+    private void reportWaiting(RenewZoneResetService.RenewZoneResetResult result) {
+        int waiting = result.zonesWaitingForChunks();
+        if (waiting > 0) {
+            player.sendTextMessage(t().get("tc.renew.zone.management.waiting", player)
+                    .replace("PH_COUNT", String.valueOf(waiting)));
+        }
+    }
     private void input(String title, String current, net.risingworld.api.callbacks.Callback<String> ok) { player.addUIElement(UIDialogFactory.getTextInput(player, title, current, ok, p -> { }), UITarget.Modal); }
-    private void confirm(String text, Runnable action) { player.addUIElement(UIDialogFactory.getConfirmDangerDialogText(player, t().get("tc.renew.zone.management.confirm.title", player), text, 120, accepted -> { if (accepted) { action.run(); rebuild(); } }, p -> { }), UITarget.Modal); }
+    private void confirm(String text, Runnable action) {
+        player.addUIElement(UIDialogFactory.getConfirmDangerDialogText(player,
+                t().get("tc.renew.zone.management.confirm.title", player), text, 120, accepted -> {
+                    if (accepted && player.isConnected() && player.isAdmin()) {
+                        action.run();
+                        rebuild();
+                    }
+                }, p -> { }, false), UITarget.Modal);
+    }
     private int positive(String value) { try { return Math.max(0, Integer.parseInt(value.trim())); } catch (RuntimeException e) { return 0; } }
     private AdvancedButton button(String text, String tooltip, float x, Runnable action) {
         AdvancedButton button = AdvancedButtonFactory.defaultButton(text, e -> action.run());
