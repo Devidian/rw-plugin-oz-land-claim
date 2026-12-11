@@ -143,11 +143,11 @@ public final class PropertyClearanceOverlay extends BasePluginOverlay {
         button(486, 392, 195, removeUnresolved);
     }
     private AdvancedButton actionButton(String text, boolean danger, net.risingworld.api.callbacks.Callback<net.risingworld.api.events.player.ui.PlayerUIElementClickEvent> callback) {
-        int color = danger ? 0xCC3333FF : 0x269F59FF;
-        int hover = danger ? 0xDD4444FF : 0x32A05AFF;
+        int color = danger ? LandClaimTheme.color("button.negative.background", 0xCC3333FF) : LandClaimTheme.color("button.positive.background", 0x269F59FF);
+        int hover = danger ? LandClaimTheme.color("button.negative.hoverBackground", 0xDD4444FF) : LandClaimTheme.color("button.positive.hoverBackground", 0x32A05AFF);
         return AdvancedButtonFactory.custom(
-                new AdvancedButtonState(AdvancedBaseButton.State.DEFAULT, 0x00000080, color, 0xFFFFFFFF, 0x000000AA, hover, text, callback),
-                new AdvancedButtonState(AdvancedBaseButton.State.DISABLED, 0x47433CFF, 0x282724FF, 0x8B887FFF, 0x47433CFF, 0x282724FF, text, null));
+                new AdvancedButtonState(AdvancedBaseButton.State.DEFAULT, LandClaimTheme.color("button.positive.border", 0x00000080), color, LandClaimTheme.color("button.positive.text", 0xFFFFFFFF), LandClaimTheme.color("button.positive.hoverBorder", 0x000000AA), hover, text, callback),
+                new AdvancedButtonState(AdvancedBaseButton.State.DISABLED, LandClaimTheme.color("landClaim.clearance.disabledBorder", 0x47433CFF), LandClaimTheme.color("landClaim.clearance.disabledBackground", 0x282724FF), LandClaimTheme.color("landClaim.clearance.disabledText", 0x8B887FFF), LandClaimTheme.color("landClaim.clearance.disabledBorder", 0x47433CFF), LandClaimTheme.color("landClaim.clearance.disabledBackground", 0x282724FF), text, null));
     }
     private void button(String ignored, int x, AdvancedButton button) { button(x, 392, 145, button); }
     private void button(int x, int y, int width, AdvancedButton button) { button.setPivot(Pivot.UpperLeft); button.setPosition(x, y, false); button.setSize(width, 30, false); body.addChild(button); }

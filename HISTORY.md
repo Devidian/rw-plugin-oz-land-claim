@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+## [0.24.4] - 2026-12-11 | OZ UI theme support
+
+- Apply the active OZ Tools UI theme to claim information, the time indicator and Land Claim management interfaces. Older Tools versions retain the previous colors.
+
 ## [0.24.3] - 2026-12-08 | Renew zone and Shop reload fixes
 
 - Defer automatic renewals until the target chunks are loaded while allowing other ready zones to proceed.

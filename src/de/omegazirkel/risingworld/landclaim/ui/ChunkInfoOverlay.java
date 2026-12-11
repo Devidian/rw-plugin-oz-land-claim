@@ -25,16 +25,13 @@ public class ChunkInfoOverlay {
         root.style.minWidth.set(50, Unit.Percent);
         root.style.maxWidth.set(90, Unit.Percent);
         root.style.height.set(34, Unit.Pixel);
-        root.setBackgroundColor(0f, 0f, 0f, 0.78f);
         root.setBorder(1);
-        root.setBorderColor(0.95f, 0.75f, 0.25f, 0.62f);
         root.setBorderEdgeRadius(6, false);
 
         label = new UILabel("...");
         label.setRichTextEnabled(true);
         label.setFont(Font.DefaultBold);
         label.setFontSize(18);
-        label.setFontColor(0xFFFFFFFF);
         label.setPivot(Pivot.MiddleCenter);
         label.setPosition(50, 50, true);
         label.style.width.set(96, Unit.Percent);
@@ -53,6 +50,9 @@ public class ChunkInfoOverlay {
 
     public void show(Player player) {
         if (state.markVisible()) {
+            LandClaimTheme.applyBackground(root, "landClaim.chunk.background", 0x000000C6);
+            root.setBorderColor(LandClaimTheme.color("landClaim.chunk.border", 0xF2BF3F9E));
+            label.setFontColor(LandClaimTheme.color("landClaim.hud.text", 0xFFFFFFFF));
             player.addUIElement(root);
         }
     }

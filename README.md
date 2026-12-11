@@ -1,5 +1,7 @@
 # OmegaZirkel Land Claim Plugin for Rising World
 
+Land Claim information and management interfaces now follow the selected OZ Tools UI theme.
+
 **Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.4 JAR.
 
 Administrative area release clears stored claims by owner UID and database ID, including offline owners.
@@ -210,3 +212,5 @@ legacy settings do not enable it. Discord Connect 0.25.2 or later provides the o
 The Events settings list lets server administrators enable or disable each event code.
 All event codes are enabled when no setting exists. These switches control event
 reporting independently of gameplay and local operational logging.
+
+Theme colors require OZ Tools 0.34.0 or later; older versions retain the original colors.

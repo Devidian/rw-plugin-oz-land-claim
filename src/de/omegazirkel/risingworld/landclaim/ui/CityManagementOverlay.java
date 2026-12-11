@@ -96,7 +96,7 @@ public final class CityManagementOverlay extends BasePluginOverlayWithTabs {
         boolean canExpand = expansionPrice >= 0 && geometry.eligible()
                 && economy.cityBalance(city.areaId()) >= expansionPrice;
         AdvancedButton expand = AdvancedButtonFactory.custom(
-                new AdvancedButtonState(State.DEFAULT, 0x00000080, 0x269F59FF, 0xFFFFFFFF, 0x000000AA, 0x32A05AFF,
+                new AdvancedButtonState(State.DEFAULT, LandClaimTheme.color("button.positive.border", 0x00000080), LandClaimTheme.color("button.positive.background", 0x269F59FF), LandClaimTheme.color("button.positive.text", 0xFFFFFFFF), LandClaimTheme.color("button.positive.hoverBorder", 0x000000AA), LandClaimTheme.color("button.positive.hoverBackground", 0x32A05AFF),
                         t().get("tc.ui.city.expand", player), event -> {
             if (expansionPrice < 0 || !cities.expansionEligibility(city.areaId()).eligible()
                     || economy.cityBalance(city.areaId()) < expansionPrice) return;
@@ -104,7 +104,7 @@ public final class CityManagementOverlay extends BasePluginOverlayWithTabs {
                     t().get("tc.dialog.city.expand.confirm", player).replace("PH_PRICE", String.valueOf(expansionPrice)),
                     confirmed -> { if (confirmed) expand(city, expansionPrice); }, p -> { });
             player.addUIElement(dialog, UITarget.Modal);
-        }), new AdvancedButtonState(State.DISABLED, 0x414141FF, 0x242424FF, 0x999999FF, 0x414141FF, 0x242424FF,
+        }), new AdvancedButtonState(State.DISABLED, LandClaimTheme.color("landClaim.disabled.border", 0x414141FF), LandClaimTheme.color("landClaim.disabled.background", 0x242424FF), LandClaimTheme.color("landClaim.disabled.text", 0x999999FF), LandClaimTheme.color("landClaim.disabled.border", 0x414141FF), LandClaimTheme.color("landClaim.disabled.background", 0x242424FF),
                 t().get("tc.ui.city.expand", player), null));
         if (!canExpand) expand.setState(State.DISABLED);
         position(expand, 20, 170, 220, 42); body.addChild(expand);

@@ -61,10 +61,11 @@ public class PlayerPermissionRow {
 
         UILabel nameLabel = new UILabel(ownerName);
         UILabel uidLabel = new UILabel(uidLabelText);
-        UILabel statusLabel = new UILabel(
-                isOnline
-                        ? "<color=#44dd44>" + t().get("tc.ui.status.online", forPlayer) + "</color>"
-                        : "<color=#dd4444>" + t().get("tc.ui.status.offline", forPlayer) + "</color>");
+        UILabel statusLabel = new UILabel(t().get(
+                isOnline ? "tc.ui.status.online" : "tc.ui.status.offline", forPlayer));
+        statusLabel.setFontColor(isOnline
+                ? LandClaimTheme.color("landClaim.permission.online", 0x44DD44FF)
+                : LandClaimTheme.color("landClaim.permission.offline", 0xDD4444FF));
 
         TableCell cellName = new TableCell(nameLabel, 30);
         TableCell cellUID = new TableCell(uidLabel, 35);
@@ -130,8 +131,8 @@ public class PlayerPermissionRow {
         selectPane.style.width.set(12, Unit.Percent);
         selectPane.style.height.set(SELECT_PANE_HEIGHT, Unit.Pixel);
         selectPane.setVisible(false);
-        selectPane.setBackgroundColor(0, 0, 0, 0.85f);
-        selectPane.setBorderColor(0.95f, 0.75f, 0.25f, 0.6f);
+        LandClaimTheme.applyBackground(selectPane, "landClaim.permission.background", 0x000000D8);
+        selectPane.setBorderColor(LandClaimTheme.color("landClaim.dialog.border", 0xF2BF3F99));
         selectPane.setClickable(true);
         selectPane.setClickAction(event -> {
             selectPane.setVisible(false);

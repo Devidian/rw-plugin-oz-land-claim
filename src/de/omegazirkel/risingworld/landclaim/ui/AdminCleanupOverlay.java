@@ -256,16 +256,16 @@ public class AdminCleanupOverlay extends BasePluginOverlayWithTabs {
 
     private void applyActionButtonColor(AdvancedButton button, String text) {
         if ("C".equals(text)) {
-            button.setBackgroundColor(0.78f, 0.16f, 0.12f, 1f);
-            button.setHoverBackgroundColor(0xDD3228FF);
+            button.setBackgroundColor(LandClaimTheme.color("landClaim.cleanup.dangerBackground", 0xC6281EFF));
+            button.setHoverBackgroundColor(LandClaimTheme.color("landClaim.cleanup.dangerHover", 0xDD3228FF));
         } else if ("D".equals(text)) {
-            button.setBackgroundColor(0.95f, 0.52f, 0.12f, 1f);
-            button.setHoverBackgroundColor(0xF47A1FFF);
+            button.setBackgroundColor(LandClaimTheme.color("landClaim.cleanup.warningBackground", 0xF2841EFF));
+            button.setHoverBackgroundColor(LandClaimTheme.color("landClaim.cleanup.warningHover", 0xF47A1FFF));
         } else {
-            button.setBackgroundColor(0.2f, 0.4f, 0.9f, 1f);
-            button.setHoverBackgroundColor(0x3F70FFFF);
+            button.setBackgroundColor(LandClaimTheme.color("landClaim.cleanup.infoBackground", 0x3366E5FF));
+            button.setHoverBackgroundColor(LandClaimTheme.color("landClaim.cleanup.infoHover", 0x3F70FFFF));
         }
-        button.setBorderColor(0f, 0f, 0f, 0.4f);
+        button.setBorderColor(LandClaimTheme.color("landClaim.cleanup.buttonBorder", 0x00000066));
     }
 
     private void confirmOwnerDelete(OwnerSummary owner) {

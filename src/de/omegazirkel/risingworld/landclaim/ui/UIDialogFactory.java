@@ -45,8 +45,8 @@ public class UIDialogFactory {
         window.setPivot(Pivot.MiddleCenter);
         window.setPosition(50f, 50f, true);
         window.setSize(width, height, false);
-        window.setBackgroundColor(0, 0, 0, 0.86f);
-        window.setBorderColor(0.95f, 0.75f, 0.25f, 0.6f);
+        LandClaimTheme.applyBackground(window, "landClaim.dialog.background", 0x000000DB);
+        window.setBorderColor(LandClaimTheme.color("landClaim.dialog.border", 0xF2BF3F99));
         window.setBorder(1);
         window.setBorderEdgeRadius(6, false);
         return window;
@@ -68,9 +68,9 @@ public class UIDialogFactory {
         body.setPivot(Pivot.UpperLeft);
         body.setPosition(BODY_X, y, false);
         body.setSize(width, height, false);
-        body.setBackgroundColor(0.08f, 0.08f, 0.08f, 0.55f);
+        LandClaimTheme.applyBackground(body, "landClaim.dialog.contentBackground", 0x1414148C);
         body.setBorder(1);
-        body.setBorderColor(0.95f, 0.75f, 0.25f, 0.48f);
+        body.setBorderColor(LandClaimTheme.color("landClaim.dialog.contentBorder", 0xF2BF3F7A));
         body.setBorderEdgeRadius(4, false);
         window.addChild(body);
         return body;
@@ -337,9 +337,9 @@ public class UIDialogFactory {
         txt.setSize(400, 42, false);
         txt.setPosition(6, 44, false);
         txt.setPivot(Pivot.UpperLeft);
-        txt.setBackgroundColor(0.02f, 0.02f, 0.02f, 0.78f);
+        txt.setBackgroundColor(LandClaimTheme.color("landClaim.input.background", 0x050505C6));
         txt.setBorder(1);
-        txt.setBorderColor(0.95f, 0.75f, 0.25f, 0.46f);
+        txt.setBorderColor(LandClaimTheme.color("landClaim.input.border", 0xF2BF3F75));
         txt.setBorderEdgeRadius(4, false);
         body.addChild(txt);
 

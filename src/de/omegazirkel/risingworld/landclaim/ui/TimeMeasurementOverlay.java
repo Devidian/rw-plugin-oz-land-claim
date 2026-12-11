@@ -22,15 +22,12 @@ final class TimeMeasurementOverlay {
         root.style.top.set(5.5f, Unit.Percent);
         root.style.width.set(240, Unit.Pixel);
         root.style.height.set(70, Unit.Pixel);
-        root.setBackgroundColor(0f, 0f, 0f, 0.68f);
         root.setBorder(1);
-        root.setBorderColor(0.95f, 0.75f, 0.25f, 0.52f);
         root.setBorderEdgeRadius(5, false);
 
         label.setRichTextEnabled(true);
         label.setFont(Font.Default);
         label.setFontSize(14);
-        label.setFontColor(0xFFFFFFFF);
         label.setPivot(Pivot.MiddleCenter);
         label.setPosition(50, 50, true);
         label.style.width.set(92, Unit.Percent);
@@ -41,7 +38,12 @@ final class TimeMeasurementOverlay {
 
     void update(Player player, String text) {
         if (state.updateText(text)) label.setText(text);
-        if (state.markVisible()) player.addUIElement(root);
+        if (state.markVisible()) {
+            LandClaimTheme.applyBackground(root, "landClaim.timer.background", 0x000000AD);
+            root.setBorderColor(LandClaimTheme.color("landClaim.timer.border", 0xF2BF3F84));
+            label.setFontColor(LandClaimTheme.color("landClaim.hud.text", 0xFFFFFFFF));
+            player.addUIElement(root);
+        }
     }
 
     void hide(Player player) {
