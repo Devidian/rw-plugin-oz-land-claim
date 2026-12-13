@@ -1219,16 +1219,12 @@ public class ChunkClaimUtil {
                     de.omegazirkel.risingworld.tools.bridge.EventMessage.localized(t(), "tc.discord.area.released", java.util.Map.of(
                             "PH_AREA_NAME", areaName, "PH_CHUNK_POS", area.getStartChunkPosition().toString(),
                             "PH_PLAYER_NAME", p.getName())), "area.released", "oz-land-claim", "claims"));
-            // Server announcement
-            for (Player player : Server.getAllPlayers()) {
-                if (!player.equals(p))
-                    player.sendYellMessage(
-                            t().get("tc.announcement.area.released", player)
-                                    .replace("PH_AREA_NAME", areaName)
-                                    .replace("PH_CHUNK_POS", area.getStartChunkPosition().toString())
-                                    .replace("PH_PLAYER_NAME", Server.getLastKnownPlayerName(p.getDbID())),
-                            5, true);
-            }
+            s.claimChatNotifications.forEachRecipient(p, player -> player.sendYellMessage(
+                    t().get("tc.announcement.area.released", player)
+                            .replace("PH_AREA_NAME", areaName)
+                            .replace("PH_CHUNK_POS", area.getStartChunkPosition().toString())
+                            .replace("PH_PLAYER_NAME", Server.getLastKnownPlayerName(p.getDbID())),
+                    5, true));
             // destroy area as last step
             // area.destroy();
         }

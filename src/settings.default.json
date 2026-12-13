@@ -62,6 +62,7 @@
   "cityExpansionBasePrice": "50",
   "cityPrivateClaimPrice": "10000",
   "cityRentBillingHour": "0",
+  "claimChatNotifications": "ON",
   "claimMode": "TIME_BASED",
   "claimTimeScaleFactor": "1.01",
   "claimTimeMinFactor": "0.1",

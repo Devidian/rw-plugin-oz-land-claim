@@ -808,6 +808,15 @@
         "desc": "Lokale Serverstunde von 0 bis 23 für die tägliche Mietabrechnung.",
         "label": "Mietabrechnungsstunde"
       },
+      "claimchatnotifications": {
+        "desc": "Gilt für Chatmeldungen und die Anzeige bei Landfreigabe.",
+        "label": "Grundstücksmeldungen im Chat",
+        "option": {
+          "on": "Alle vorgesehenen Spieler",
+          "admins": "Nur Administratoren",
+          "off": "Aus"
+        }
+      },
       "claimmode": {
         "desc": "Globale Regeln für Erwerb und Besitz aller Grundstücke.",
         "label": "Claim-Modus",

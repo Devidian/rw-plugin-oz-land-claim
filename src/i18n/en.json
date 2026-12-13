@@ -808,6 +808,15 @@
         "desc": "Server-local hour from 0 to 23 for daily rent billing.",
         "label": "Rent billing hour"
       },
+      "claimchatnotifications": {
+        "desc": "Controls who sees claim chat and land release announcements.",
+        "label": "Claim chat notifications",
+        "option": {
+          "on": "All eligible players",
+          "admins": "Administrators only",
+          "off": "Off"
+        }
+      },
       "claimmode": {
         "desc": "Global acquisition and ownership rules for all properties.",
         "label": "Claim mode",

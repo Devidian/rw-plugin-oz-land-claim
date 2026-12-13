@@ -674,15 +674,11 @@ public class LandClaimGUI {
         if (!s.enableIngameBuyAccouncement) {
             return;
         }
-        for (Player onlinePlayer : Server.getAllPlayers()) {
-            if (!onlinePlayer.equals(buyer)) {
-                onlinePlayer.sendTextMessage(t.get("tc.announcement.area.sold", onlinePlayer)
-                        .replace("PH_AREA_NAME", areaName(area))
-                        .replace("PH_PRICE", String.valueOf(listing.price()))
-                        .replace("PH_BUYER_NAME", buyer.getName())
-                        .replace("PH_SELLER_NAME", resolvedSellerName));
-            }
-        }
+        s.claimChatNotifications.send(buyer, recipient -> t.get("tc.announcement.area.sold", recipient)
+                .replace("PH_AREA_NAME", areaName(area))
+                .replace("PH_PRICE", String.valueOf(listing.price()))
+                .replace("PH_BUYER_NAME", buyer.getName())
+                .replace("PH_SELLER_NAME", resolvedSellerName));
     }
 
     private long parseNonNegativeLong(String value) {
@@ -1460,15 +1456,10 @@ public class LandClaimGUI {
         s.eventLogs.publish("area.expanded", () -> AuditEvent.create(player, EventMessage.localized(t, "tc.discord.area.expanded",
                 Map.of("PH_AREA_NAME", area.getName(), "PH_CHUNK_POS", area.getStartChunkPosition().toString(),
                         "PH_PLAYER_NAME", player.getName())), "area.expanded", "oz-land-claim", "claims"));
-        // message to all players
-        for (Player onlinePlayer : Server.getAllPlayers()) {
-            if (!onlinePlayer.equals(player))
-                onlinePlayer.sendTextMessage(
-                        t.get("tc.announcement.area.expanded", onlinePlayer)
-                                .replace("PH_AREA_NAME", area.getName())
-                                .replace("PH_CHUNK_POS", area.getStartChunkPosition().toString())
-                                .replace("PH_PLAYER_NAME", Server.getLastKnownPlayerName(player.getDbID())));
-        }
+        s.claimChatNotifications.send(player, recipient -> t.get("tc.announcement.area.expanded", recipient)
+                .replace("PH_AREA_NAME", area.getName())
+                .replace("PH_CHUNK_POS", area.getStartChunkPosition().toString())
+                .replace("PH_PLAYER_NAME", Server.getLastKnownPlayerName(player.getDbID())));
     }
 
     private void createSpecialAreaAnnouncement(Area area, Player player) {
@@ -1476,15 +1467,10 @@ public class LandClaimGUI {
         s.eventLogs.publish("area.special.created", () -> AuditEvent.create(player, EventMessage.localized(t, "tc.discord.area.special.created",
                 Map.of("PH_AREA_NAME", area.getName(), "PH_CHUNK_POS", area.getStartChunkPosition().toString(),
                         "PH_PLAYER_NAME", player.getName())), "area.special.created", "oz-land-claim", "claims"));
-        // Server announcement
-        for (Player onlinePlayer : Server.getAllPlayers()) {
-            if (!onlinePlayer.equals(player))
-                onlinePlayer.sendTextMessage(
-                        t.get("tc.announcement.area.special.created", onlinePlayer)
-                                .replace("PH_AREA_NAME", area.getName())
-                                .replace("PH_CHUNK_POS", area.getStartChunkPosition().toString())
-                                .replace("PH_PLAYER_NAME", Server.getLastKnownPlayerName(player.getDbID())));
-        }
+        s.claimChatNotifications.send(player, recipient -> t.get("tc.announcement.area.special.created", recipient)
+                .replace("PH_AREA_NAME", area.getName())
+                .replace("PH_CHUNK_POS", area.getStartChunkPosition().toString())
+                .replace("PH_PLAYER_NAME", Server.getLastKnownPlayerName(player.getDbID())));
         Area3DUtils.updateAreaFramesForAllPlayers();
     }
 
@@ -1627,23 +1613,16 @@ public class LandClaimGUI {
     private void createNamedClaim(Player p, Area target, String name) {
         Area createdArea = chunkClaimUtil.claimArea(p, target, s.defaultAreaPermission, p.getDbID(), name);
         if (createdArea != null) {
-                            p.sendYellMessage(t.get("tc.claim.congratulation", p), 5, true);
-                            s.eventLogs.publish("area.claimed", () -> AuditEvent.create(p, EventMessage.localized(t, "tc.discord.area.claimed",
-                                    Map.of("PH_AREA_NAME", createdArea.getName(),
-                                            "PH_CHUNK_POS", createdArea.getStartChunkPosition().toString(),
-                                            "PH_PLAYER_NAME", p.getName())), "area.claimed", "oz-land-claim", "claims"));
-                            // Server announcement
-                            for (Player onlinePlayer : Server.getAllPlayers()) {
-                                if (!onlinePlayer.equals(p))
-                                    onlinePlayer.sendTextMessage(
-                                            t.get("tc.announcement.area.claimed", onlinePlayer)
-                                                    .replace("PH_AREA_NAME", createdArea.getName())
-                                                    .replace("PH_CHUNK_POS",
-                                                            createdArea.getStartChunkPosition().toString())
-                                                    .replace("PH_PLAYER_NAME",
-                                                            Server.getLastKnownPlayerName(p.getDbID())));
-                            }
-                            Area3DUtils.updateAreaFramesForAllPlayers();
+            p.sendYellMessage(t.get("tc.claim.congratulation", p), 5, true);
+            s.eventLogs.publish("area.claimed", () -> AuditEvent.create(p, EventMessage.localized(t, "tc.discord.area.claimed",
+                    Map.of("PH_AREA_NAME", createdArea.getName(),
+                            "PH_CHUNK_POS", createdArea.getStartChunkPosition().toString(),
+                            "PH_PLAYER_NAME", p.getName())), "area.claimed", "oz-land-claim", "claims"));
+            s.claimChatNotifications.send(p, recipient -> t.get("tc.announcement.area.claimed", recipient)
+                    .replace("PH_AREA_NAME", createdArea.getName())
+                    .replace("PH_CHUNK_POS", createdArea.getStartChunkPosition().toString())
+                    .replace("PH_PLAYER_NAME", Server.getLastKnownPlayerName(p.getDbID())));
+            Area3DUtils.updateAreaFramesForAllPlayers();
         }
         openMainMenu(p);
     }

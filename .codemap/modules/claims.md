@@ -11,6 +11,7 @@ Claim acquisition, protection and area permissions. Claim records and permission
 - [`ChunkClaimUtil`](../../src/de/omegazirkel/risingworld/landclaim/ChunkClaimUtil.java) checks whole-chunk intersections, excluding explicitly marked Stargate horizon sensors. [`ClaimAreaOverlap`](../../src/de/omegazirkel/risingworld/landclaim/ClaimAreaOverlap.java) provides the guarded area and current-player lookup.
 - [`SatelliteFrameStatus`](../../src/de/omegazirkel/risingworld/landclaim/SatelliteFrameStatus.java) exposes a versioned per-player frame status to optional satellite capture consumers.
 - [`ClaimModePolicy`](../../src/de/omegazirkel/risingworld/landclaim/ClaimModePolicy.java)
+- [`ClaimChatNotifications`](../../src/de/omegazirkel/risingworld/landclaim/ClaimChatNotifications.java) applies the configured audience to public claim chat and the land release HUD announcement. Actor feedback, renewal failures and structured event publication have independent paths.
 - [`LandClaimChunkStore`](../../src/de/omegazirkel/risingworld/landclaim/db/LandClaimChunkStore.java)
 - [`AreaPermissionPanel`](../../src/de/omegazirkel/risingworld/landclaim/ui/AreaPermissionPanel.java)
 - [`PermissionFileUtil`](../../src/de/omegazirkel/risingworld/landclaim/PermissionFileUtil.java) delegates copying to Tools. Land Claim owns the packaged templates and selects which files to install.

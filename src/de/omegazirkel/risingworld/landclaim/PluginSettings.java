@@ -43,6 +43,7 @@ public class PluginSettings {
 
         // Public settings
         public ClaimMode claimMode = ClaimMode.TIME_BASED;
+        public ClaimChatNotifications claimChatNotifications = ClaimChatNotifications.ON;
         public Integer minutesToClaim = 10;
         public double claimTimeScaleFactor = 1.01;
         public double claimTimeMinFactor = 0.1;
@@ -214,6 +215,7 @@ public class PluginSettings {
                         }
                         // fill properties
                         claimMode = ClaimMode.parse(settings.getProperty("claimMode", "TIME_BASED"));
+                        claimChatNotifications = ClaimChatNotifications.parse(settings.getProperty("claimChatNotifications"));
                         enableWelcomeMessage = settings.getProperty("enableWelcomeMessage", "false")
                                         .contentEquals("true");
                         recentlyOnlinePermissionListHours = Integer
@@ -430,6 +432,9 @@ public class PluginSettings {
                                 entry("enableWelcomeMessage", "Welcome message",
                                                 "Shows a short LandClaim message when a player joins.",
                                                 enableWelcomeMessage, "false", AdminSettingsType.BOOLEAN),
+                                selectEntry("claimChatNotifications", "Claim chat notifications",
+                                                "Controls who sees claim chat and land release announcements.",
+                                                claimChatNotifications.name(), "ON", List.of("ON", "ADMINS", "OFF")),
                                 entry("recentlyOnlinePermissionListHours", "Recently online hours",
                                                 "Hours used for recently seen players in permission workflows.",
                                                 recentlyOnlinePermissionListHours, "24", AdminSettingsType.INTEGER),

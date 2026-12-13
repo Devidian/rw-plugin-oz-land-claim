@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+## [0.25.0] - 2026-12-13
+
+- Choose who receives public claim announcements and land release notifications with `claimChatNotifications` (ON, ADMINS or OFF). Direct feedback and event delivery are unchanged.
+
 ## [0.24.4] - 2026-12-11 | OZ UI theme support
 
 - Apply the active OZ Tools UI theme to claim information, the time indicator and Land Claim management interfaces. Older Tools versions retain the previous colors.

@@ -227,14 +227,13 @@ public class RenewZoneResetService {
         if (!target.equals("all") && !target.equals("admins")) {
             return;
         }
-        for (Player player : Server.getAllPlayers()) {
-            if (target.equals("admins") && !player.isAdmin()) {
-                continue;
-            }
-            player.sendTextMessage(t.get("tc.announcement.renew.zone.reset", player)
-                    .replace("PH_AREA_NAME", areaName(area))
-                    .replace("PH_RESET_COUNT", String.valueOf(resetCount)));
+        ClaimChatNotifications audience = settings.claimChatNotifications;
+        if (target.equals("admins") && audience == ClaimChatNotifications.ON) {
+            audience = ClaimChatNotifications.ADMINS;
         }
+        audience.send(null, recipient -> t.get("tc.announcement.renew.zone.reset", recipient)
+                .replace("PH_AREA_NAME", areaName(area))
+                .replace("PH_RESET_COUNT", String.valueOf(resetCount)));
     }
 
     private String areaName(Area area) {

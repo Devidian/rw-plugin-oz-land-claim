@@ -91,6 +91,7 @@ All settings can be adjusted in the `settings.<world>.json` file located in the 
 | `playTimeHoursExtraClaimFactor` | `0.6`   | A factor to calculate additional claim slots based on playtime. `HoursPlayed * Factor = ExtraClaims`.          |
 | `claimProtectionBaseTimeDays`   | `7`     | The minimum number of offline days before another player can claim a chunk.                                    |
 | `claimProtectionExtraTimeScale` | `5`     | A multiplier for playtime to extend claim protection. `DaysOffline > BaseTime + (PlayTimeDays * Scale)`.       |
+| `claimChatNotifications`       | `ON` | Select under Plugin Settings → General. `ON` retains existing public chat recipients, `ADMINS` limits them to online administrators, and `OFF` disables the announcements. This also filters land release HUD announcements. Existing sale and renew-zone announcement settings still apply. |
 | `enableClaimAnnouncement`       | `true`  | If `true`, a message is broadcast to all players when a chunk is claimed.                                      |
 | `enableWelcomeMessage`          | `false` | If `true`, players receive a welcome message from the plugin upon login.                                       |
 | `recentlyOnlinePermissionListHours` | `24` | Lists players in the area permission UI if they were online within the last configured number of hours. `0` disables this. |
