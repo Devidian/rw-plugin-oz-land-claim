@@ -91,6 +91,8 @@ public class ChunkClaimUtil {
         }
     }
 
+    private static final long MIN_IDLE_CREDIT_MS = 5001L;
+
     public void idleChunk(Player p) {
         Map<Vector3i, Long> currentChunks = playerChunkTimes(p);
         Vector3i chunk = p.getChunkPosition();
@@ -102,7 +104,7 @@ public class ChunkClaimUtil {
             Long now = System.currentTimeMillis();
             long duration = now - start;
             // only save time if duration is at least 5 seconds
-            if (duration > 5000) {
+            if (duration >= MIN_IDLE_CREDIT_MS) {
                 currentChunks.put(chunk, now);
                 service.saveChunkTime(p, chunk, duration);
             } else
@@ -230,15 +232,12 @@ public class ChunkClaimUtil {
             return false;
         }
 
-        // shortage for admins with all ignores
         if (p.isAdmin() && (ClaimModePolicy.adminBypassesClaimLimit(p.isAdmin())
                 || (s.adminIgnoreLimit && (s.adminIgnoreTime || !ClaimModePolicy.usesClaimTime())))) {
             return true;
         }
 
-        // 3. Check max claims reached
-        if (current >= maxAllowed && !(p.isAdmin()
-                && (s.adminIgnoreLimit || ClaimModePolicy.adminBypassesClaimLimit(true)))) {
+        if (claimLimitReached(p, current, maxAllowed)) {
             if (callback != null)
                 callback.onCall(t().get("tc.claim.error.max.reached", p));
             return false;
@@ -248,10 +247,10 @@ public class ChunkClaimUtil {
             // 4. Check minimum time spent in chunk
             long time = service.getTotalChunkTime(p, area.getStartChunkPosition()) / 1000;
 
-            if (time < getPlayerNextClaimTime(p) && !(p.isAdmin() && s.adminIgnoreTime)) {
+            if (time < requiredClaimSeconds(p)) {
                 if (callback != null)
                     callback.onCall(t().get("tc.claim.error.time", p)
-                            .replace("PH_TIME_LEFT", (getPlayerNextClaimTime(p) - time) + "s"));
+                            .replace("PH_TIME_LEFT", (requiredClaimSeconds(p) - time) + "s"));
                 return false;
             }
         }
@@ -259,7 +258,30 @@ public class ChunkClaimUtil {
         return true;
     }
 
-    private boolean walletAvailable() {
+    public boolean claimLimitReached(Player player, long current, long limit) {
+        return current >= limit && !(player.isAdmin()
+                && (s.adminIgnoreLimit || ClaimModePolicy.adminBypassesClaimLimit(true)));
+    }
+
+    public long claimWaitMillis(Player player, Vector3i chunk) {
+        long required = requiredClaimSeconds(player) * 1000L;
+        long remaining = required - playerTimeInChunkInMs(player, chunk);
+        long visit = currentTimeinChunkMs(player, chunk);
+        // Keep periodic credits but avoid splitting the last few seconds into an uncreditable visit.
+        if ((remaining > 0 && visit >= remaining && visit >= MIN_IDLE_CREDIT_MS)
+                || (visit > 10000 && (remaining <= 0 || remaining - visit >= MIN_IDLE_CREDIT_MS))) {
+            idleChunk(player);
+            remaining = required - playerTimeInChunkInMs(player, chunk);
+            visit = currentTimeinChunkMs(player, chunk);
+        }
+        return remaining <= 0 ? 0 : Math.max(1L, Math.max(remaining, MIN_IDLE_CREDIT_MS) - visit);
+    }
+
+    private long requiredClaimSeconds(Player player) {
+        return player.isAdmin() && s.adminIgnoreTime ? 0L : getPlayerNextClaimTime(player);
+    }
+
+    public boolean walletAvailable() {
         return LandClaim.economyIntegration() != null && LandClaim.economyIntegration().isWalletAvailable()
                 && LandClaim.economyIntegration().hasSystemAccountApi();
     }
@@ -533,7 +555,7 @@ public class ChunkClaimUtil {
                 p.sendTextMessage(t().get("tc.claim.error.price.unavailable", p));
                 return null;
             }
-            landPrice = landPriceForClaim(area.getStartChunkPosition(), service.getTotalClaimWeight(p));
+            landPrice = landClaimPrice(p, area.getStartChunkPosition());
             paymentCorrelation = landPrice == 0 ? null : "land-claim:" + UUID.randomUUID();
             if (paymentCorrelation != null) LandClaim.cityService().beginEconomyOperation(paymentCorrelation,
                     "LAND_CLAIM", 0, p.getDbID(), landPrice);
@@ -561,8 +583,7 @@ public class ChunkClaimUtil {
                 p.sendTextMessage(t().get("tc.claim.error.city.private", p));
                 return null;
             }
-            landPrice = city.privateClaimPriceOverride() == null ? Math.max(0L, s.cityPrivateClaimPrice)
-                    : Math.max(0L, city.privateClaimPriceOverride());
+            landPrice = cityClaimPrice(city);
             paymentCorrelation = landPrice == 0 ? null : "city-private-claim:" + UUID.randomUUID();
             if (paymentCorrelation != null) LandClaim.cityService().beginEconomyOperation(paymentCorrelation,
                     "CITY_PRIVATE_CLAIM", city.areaId(), p.getDbID(), landPrice);
@@ -1079,13 +1100,25 @@ public class ChunkClaimUtil {
         return total;
     }
 
-    /** Included normal claims waive only the base component; cluster surcharge remains payable. */
+    public long cityClaimPrice(CityRecord city) {
+        return Math.max(0L, city.privateClaimPriceOverride() == null
+                ? s.cityPrivateClaimPrice : city.privateClaimPriceOverride());
+    }
+
+    public long landClaimPrice(Player player, Vector3i chunk) {
+        return landPriceForClaim(chunk, service.getTotalClaimWeight(player));
+    }
+
     private long landPriceForClaim(Vector3i chunk, int ownedNormalClaims) {
         if (LandClaim.landPriceService() == null) return 0L;
         long fullPrice = LandClaim.landPriceService().price(chunk, s.landPriceBase);
-        if (!Boolean.TRUE.equals(s.landPriceIncludeBaseClaimsFree)
-                || ownedNormalClaims >= Math.max(0, s.basicClaimLimit)) return fullPrice;
-        return Math.max(0L, fullPrice - Math.max(0L, s.landPriceBase));
+        return effectivePrice(fullPrice, ownedNormalClaims, s.basicClaimLimit,
+                Boolean.TRUE.equals(s.landPriceIncludeBaseClaimsFree));
+    }
+
+    /** Each included normal chunk waives the entire price, including geometric surcharges. */
+    static long effectivePrice(long fullPrice, int ownedNormalClaims, long basicLimit, boolean includeFree) {
+        return includeFree && ownedNormalClaims < Math.max(0L, basicLimit) ? 0L : fullPrice;
     }
 
     /** Price for the one-cell perimeter added to a city private claim. */
@@ -1103,8 +1136,7 @@ public class ChunkClaimUtil {
         if (area == null || direction == null || LandClaim.cityService() == null) return 0L;
         CityRecord city = LandClaim.cityService().containingCity(area.getStartChunkPosition()).orElse(null);
         if (city == null) return 0L;
-        long pricePerChunk = city.privateClaimPriceOverride() == null
-                ? Math.max(0L, s.cityPrivateClaimPrice) : Math.max(0L, city.privateClaimPriceOverride());
+        long pricePerChunk = cityClaimPrice(city);
         Vector3i start = area.getStartChunkPosition();
         Vector3i end = area.getEndChunkPosition();
         long added = 0L;

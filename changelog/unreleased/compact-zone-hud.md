@@ -1,0 +1,1 @@
+- Show the zone, effective claim price or wait, zone icons and optional times above the status bars. Included normal claims and expansion chunks now waive cluster surcharges too. The transparent HUD and claim menu show the effective cost.

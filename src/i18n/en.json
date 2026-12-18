@@ -151,52 +151,54 @@
     },
     "chunkinfo": {
       "city": {
-        "core": "City core: \u003ccolor\u003d#7B61FF\u003ePH_AREA_NAME\u003c/color\u003e",
+        "core": "City core\n\u003ccolor\u003d#7B61FF\u003ePH_AREA_NAME\u003c/color\u003e",
         "leasehold": {
-          "free": "Available leasehold: \u003ccolor\u003d#00BFA5\u003ePH_AREA_NAME\u003c/color\u003e",
-          "occupied": "Leasehold of PH_PLAYER_NAME: \u003ccolor\u003d#FF9800\u003ePH_AREA_NAME\u003c/color\u003e",
-          "owned": "Your leasehold: \u003ccolor\u003d#FF9800\u003ePH_AREA_NAME\u003c/color\u003e"
+          "free": "Available leasehold\n\u003ccolor\u003d#00BFA5\u003ePH_AREA_NAME\u003c/color\u003e",
+          "occupied": "Leasehold of PH_PLAYER_NAME\n\u003ccolor\u003d#FF9800\u003ePH_AREA_NAME\u003c/color\u003e",
+          "owned": "Your leasehold\n\u003ccolor\u003d#FF9800\u003ePH_AREA_NAME\u003c/color\u003e"
         },
-        "only": "Land can only be claimed inside cities.",
-        "price": "This city property can be purchased for PH_PRICE PH_CURRENCY."
+        "only": "City plots only"
       },
       "claim": {
-        "blocked": "This area cannot be claimed in the current mode.",
-        "limit": "\u003ccolor\u003dred\u003eYou have reached your claim limit \u003cPH_MAX_CLAIMS\u003e.\u003c/color\u003e",
-        "possible": "Area can be claimed.",
-        "wait": "Area can be claimed in PH_TIME."
+        "blocked": "Claiming disabled",
+        "limit": "\u003ccolor\u003dred\u003eClaim limit reached (PH_MAX_CLAIMS)\u003c/color\u003e",
+        "possible": "Claim for free",
+        "wait": "Claim in PH_TIME"
       },
       "for": {
-        "sale": "For sale: PH_AREA_NAME by PH_PLAYER_NAME for PH_PRICE PH_CURRENCY"
+        "sale": "For sale · PH_PRICE PH_CURRENCY · PH_PLAYER_NAME\nPH_AREA_NAME"
       },
       "land": {
-        "price": "This land can be purchased for PH_PRICE PH_CURRENCY."
+        "price": "Buy for PH_PRICE PH_CURRENCY"
       },
       "owned": {
-        "$value": "Your area: PH_AREA_NAME",
-        "by": "PH_PLAYER_NAME\u0027s area: PH_AREA_NAME"
+        "$value": "Your area\nPH_AREA_NAME",
+        "by": "Area of PH_PLAYER_NAME\nPH_AREA_NAME"
       },
       "special": {
-        "area": "Special area: \u003ccolor\u003d#66CCFF\u003ePH_AREA_NAME\u003c/color\u003e",
+        "area": "Special area\n\u003ccolor\u003d#66CCFF\u003ePH_AREA_NAME\u003c/color\u003e",
         "pvp": {
-          "area": "PvP area: \u003ccolor\u003d#FF7777\u003ePH_AREA_NAME\u003c/color\u003e"
+          "area": "PvP area\n\u003ccolor\u003d#FF7777\u003ePH_AREA_NAME\u003c/color\u003e"
         },
         "renew": {
-          "area": "Renew zone: \u003ccolor\u003d#00C2A8\u003ePH_AREA_NAME\u003c/color\u003e"
+          "area": "Renew zone\n\u003ccolor\u003d#00C2A8\u003ePH_AREA_NAME\u003c/color\u003e"
         },
         "rest": {
-          "area": "Rest area: \u003ccolor\u003d#7FE08A\u003ePH_AREA_NAME\u003c/color\u003e"
+          "area": "Rest area\n\u003ccolor\u003d#7FE08A\u003ePH_AREA_NAME\u003c/color\u003e"
         },
         "static": {
-          "area": "Static area: \u003ccolor\u003d#B8A1FF\u003ePH_AREA_NAME\u003c/color\u003e"
+          "area": "Static area\n\u003ccolor\u003d#B8A1FF\u003ePH_AREA_NAME\u003c/color\u003e"
         },
         "trap": {
-          "area": "Trap area: \u003ccolor\u003d#FFD166\u003ePH_AREA_NAME\u003c/color\u003e"
+          "area": "Trap area\n\u003ccolor\u003d#FFD166\u003ePH_AREA_NAME\u003c/color\u003e"
         }
       },
       "wallet": {
-        "required": "\u003ccolor\u003dred\u003eThis claim mode is unavailable because Wallet is not available.\u003c/color\u003e"
-      }
+        "required": "\u003ccolor\u003dred\u003eWallet unavailable\u003c/color\u003e"
+      },
+      "unclaimed": "Unclaimed",
+      "occupied": "Area occupied",
+      "unavailable": "Price unavailable"
     },
     "city": {
       "create": {
@@ -922,7 +924,7 @@
         "label": "Cluster price increment"
       },
       "landpriceincludebaseclaimsfree": {
-        "desc": "Waives the base land price within the base claim limit; cluster surcharges remain payable.",
+        "desc": "Included normal chunks are free, including cluster surcharges. Additional chunks cost the full land price.",
         "label": "Included base claims free"
       },
       "landpricingrules": {

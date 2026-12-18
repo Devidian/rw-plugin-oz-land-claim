@@ -151,52 +151,54 @@
     },
     "chunkinfo": {
       "city": {
-        "core": "Stadtkern: \u003ccolor\u003d#7B61FF\u003ePH_AREA_NAME\u003c/color\u003e",
+        "core": "Stadtkern\n\u003ccolor\u003d#7B61FF\u003ePH_AREA_NAME\u003c/color\u003e",
         "leasehold": {
-          "free": "Freies Pachtland: \u003ccolor\u003d#00BFA5\u003ePH_AREA_NAME\u003c/color\u003e",
-          "occupied": "Pachtgrundstück von PH_PLAYER_NAME: \u003ccolor\u003d#FF9800\u003ePH_AREA_NAME\u003c/color\u003e",
-          "owned": "Dein Pachtgrundstück: \u003ccolor\u003d#FF9800\u003ePH_AREA_NAME\u003c/color\u003e"
+          "free": "Freies Pachtland\n\u003ccolor\u003d#00BFA5\u003ePH_AREA_NAME\u003c/color\u003e",
+          "occupied": "Pachtgrundstück von PH_PLAYER_NAME\n\u003ccolor\u003d#FF9800\u003ePH_AREA_NAME\u003c/color\u003e",
+          "owned": "Dein Pachtgrundstück\n\u003ccolor\u003d#FF9800\u003ePH_AREA_NAME\u003c/color\u003e"
         },
-        "only": "Beanspruchen von Grundstücken ist nur in Städten möglich.",
-        "price": "Dieses Stadtgrundstück kann für PH_PRICE PH_CURRENCY gekauft werden."
+        "only": "Nur auf freiem Stadtgrund"
       },
       "claim": {
-        "blocked": "Dieser Bereich kann im aktuellen Modus nicht beansprucht werden.",
-        "limit": "\u003ccolor\u003dred\u003eDu hast dein Claim Limit \u003cPH_MAX_CLAIMS\u003e erreicht.\u003c/color\u003e",
-        "possible": "Bereich kann eingenommen werden.",
-        "wait": "Bereich kann in PH_TIME eingenommen werden."
+        "blocked": "Beanspruchen deaktiviert",
+        "limit": "\u003ccolor\u003dred\u003eGrundstückslimit erreicht (PH_MAX_CLAIMS)\u003c/color\u003e",
+        "possible": "Kostenlos beanspruchen",
+        "wait": "Beanspruchen in PH_TIME"
       },
       "for": {
-        "sale": "Zum Verkauf: PH_AREA_NAME von PH_PLAYER_NAME für PH_PRICE PH_CURRENCY"
+        "sale": "Verkauf · PH_PRICE PH_CURRENCY · PH_PLAYER_NAME\nPH_AREA_NAME"
       },
       "land": {
-        "price": "Dieses Grundstück kann für PH_PRICE PH_CURRENCY gekauft werden."
+        "price": "Kaufen für PH_PRICE PH_CURRENCY"
       },
       "owned": {
-        "$value": "Dein Bereich: PH_AREA_NAME",
-        "by": "PH_PLAYER_NAME\u0027s Bereich: PH_AREA_NAME"
+        "$value": "Dein Bereich\nPH_AREA_NAME",
+        "by": "Bereich von PH_PLAYER_NAME\nPH_AREA_NAME"
       },
       "special": {
-        "area": "Sonderzone: \u003ccolor\u003d#66CCFF\u003ePH_AREA_NAME\u003c/color\u003e",
+        "area": "Sonderzone\n\u003ccolor\u003d#66CCFF\u003ePH_AREA_NAME\u003c/color\u003e",
         "pvp": {
-          "area": "Kampfzone: \u003ccolor\u003d#FF7777\u003ePH_AREA_NAME\u003c/color\u003e"
+          "area": "Kampfzone\n\u003ccolor\u003d#FF7777\u003ePH_AREA_NAME\u003c/color\u003e"
         },
         "renew": {
-          "area": "Renaturierungszone: \u003ccolor\u003d#00C2A8\u003ePH_AREA_NAME\u003c/color\u003e"
+          "area": "Renaturierungszone\n\u003ccolor\u003d#00C2A8\u003ePH_AREA_NAME\u003c/color\u003e"
         },
         "rest": {
-          "area": "Ruhezone: \u003ccolor\u003d#7FE08A\u003ePH_AREA_NAME\u003c/color\u003e"
+          "area": "Ruhezone\n\u003ccolor\u003d#7FE08A\u003ePH_AREA_NAME\u003c/color\u003e"
         },
         "static": {
-          "area": "Statische Zone: \u003ccolor\u003d#B8A1FF\u003ePH_AREA_NAME\u003c/color\u003e"
+          "area": "Statische Zone\n\u003ccolor\u003d#B8A1FF\u003ePH_AREA_NAME\u003c/color\u003e"
         },
         "trap": {
-          "area": "Fallenzone: \u003ccolor\u003d#FFD166\u003ePH_AREA_NAME\u003c/color\u003e"
+          "area": "Fallenzone\n\u003ccolor\u003d#FFD166\u003ePH_AREA_NAME\u003c/color\u003e"
         }
       },
       "wallet": {
-        "required": "\u003ccolor\u003dred\u003eDieser Claim-Modus ist nicht verfügbar, weil Wallet fehlt.\u003c/color\u003e"
-      }
+        "required": "\u003ccolor\u003dred\u003eWallet nicht verfügbar\u003c/color\u003e"
+      },
+      "unclaimed": "Unbeansprucht",
+      "occupied": "Bereich belegt",
+      "unavailable": "Preis nicht verfügbar"
     },
     "city": {
       "create": {
@@ -922,7 +924,7 @@
         "label": "Cluster-Preisaufschlag"
       },
       "landpriceincludebaseclaimsfree": {
-        "desc": "Erlässt den Grundstücksgrundpreis innerhalb des Basisclaim-Limits; Clusteraufschläge bleiben zahlbar.",
+        "desc": "Inklusive normale Chunks sind einschließlich Clusteraufschlägen kostenlos. Weitere Chunks kosten den vollen Grundstückspreis.",
         "label": "Inklusive Basisclaims kostenlos"
       },
       "landpricingrules": {

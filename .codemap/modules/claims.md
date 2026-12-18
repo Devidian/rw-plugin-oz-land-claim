@@ -7,6 +7,8 @@ Claim acquisition, protection and area permissions. Claim records and permission
 
 ## Source and tests
 
+- [ChunkInfoController](../../src/de/omegazirkel/risingworld/landclaim/ui/ChunkInfoController.java) uses ChunkClaimUtil for effective prices, limits and waits. [ChunkInfoOverlay](../../src/de/omegazirkel/risingworld/landclaim/ui/ChunkInfoOverlay.java) provides the optional Tools zone indicator host above native bars.
+
 - [`LandClaimRuntime`](../../src/de/omegazirkel/risingworld/LandClaimRuntime.java)
 - [`ChunkClaimUtil`](../../src/de/omegazirkel/risingworld/landclaim/ChunkClaimUtil.java) checks whole-chunk intersections, excluding explicitly marked Stargate horizon sensors. [`ClaimAreaOverlap`](../../src/de/omegazirkel/risingworld/landclaim/ClaimAreaOverlap.java) provides the guarded area and current-player lookup.
 - [`SatelliteFrameStatus`](../../src/de/omegazirkel/risingworld/landclaim/SatelliteFrameStatus.java) exposes a versioned per-player frame status to optional satellite capture consumers.

@@ -21,11 +21,11 @@ public class ChunkInfoController {
 
     private final Player player;
     private final ChunkInfoOverlay overlay;
-    private final TimeMeasurementOverlay timeMeasurementOverlay;
     private final PluginSettings s = PluginSettings.getInstance();
     private final ChunkClaimUtil ccu;
     private Vector3i checkedChunk;
     private long checkedAt;
+    private ClaimMode checkedMode;
     private boolean areaOccupied;
     private boolean cityPrivateClaim;
 
@@ -37,7 +37,6 @@ public class ChunkInfoController {
         this.player = player;
         this.ccu = chunkClaimUtil;
         this.overlay = new ChunkInfoOverlay();
-        this.timeMeasurementOverlay = new TimeMeasurementOverlay();
     }
 
     public Vector3i getChunkPos() {
@@ -45,47 +44,47 @@ public class ChunkInfoController {
     }
 
     public boolean update() {
-        updateTimeMeasurement();
         // overlay is opt-out by default
         Boolean enabled = player.hasAttribute(LandClaimPlayerPluginSettings.ENABLE_CLAIM_INFO_OVERLAY_KEY)
                 ? (Boolean) player.getAttribute(LandClaimPlayerPluginSettings.ENABLE_CLAIM_INFO_OVERLAY_KEY)
                 : true;
-        if (!enabled) {
-            overlay.hide(player);
+        boolean timer = LandClaimPlayerPluginSettings.booleanValue(player,
+                LandClaimPlayerPluginSettings.ENABLE_TIME_MEASUREMENT_OVERLAY_KEY, false);
+        if (isInventoryVisible() || (!enabled && !timer)) {
+            hide();
             return enabled;
         }
-        if (isInventoryVisible()) {
-            overlay.hide(player);
-            return enabled;
+        Area area = ClaimAreaOverlap.currentClaimArea(player);
+        String heading = "";
+        String primary = "";
+        if (enabled) {
+            if (area == null) {
+                heading = t().get("tc.chunkinfo.unclaimed", player);
+                primary = claimStatus();
+            } else {
+                checkedChunk = null;
+                String[] rows = computeDisplay().split("\n", 2);
+                heading = rows[0];
+                if (rows.length > 1) primary = rows[1];
+            }
         }
-
-        String text = computeDisplay();
-        overlay.updateText(text);
-        overlay.show(player);
-
+        overlay.update(player, heading, primary, timer ? measurement() : "");
         return enabled;
     }
 
     public void hide() {
         overlay.hide(player);
-        timeMeasurementOverlay.hide(player);
     }
 
-    private void updateTimeMeasurement() {
-        if (!LandClaimPlayerPluginSettings.booleanValue(player,
-                LandClaimPlayerPluginSettings.ENABLE_TIME_MEASUREMENT_OVERLAY_KEY, false) || isInventoryVisible()) {
-            timeMeasurementOverlay.hide(player);
-            return;
-        }
+    private String measurement() {
         long chunkTime = ccu.playerTimeInChunkInMs(player, getChunkPos())
                 + ccu.currentTimeinChunkMs(player, getChunkPos());
-        String text = "<b>" + t().get("tc.time.measurement.title", player) + "</b>\n"
-                + "<b>" + t().get("tc.time.measurement.chunk", player) + ":</b> " + formatElapsed(chunkTime);
+        String text = t().get("tc.time.measurement.chunk", player) + ": " + formatElapsed(chunkTime);
         if (isOwner()) {
-            text += "\n<b>" + t().get("tc.time.measurement.zone", player) + ":</b> "
+            text += "   " + t().get("tc.time.measurement.zone", player) + ": "
                     + formatElapsed(ccu.playerTimeInOwnedAreaMs(player, ClaimAreaOverlap.currentClaimArea(player)));
         }
-        timeMeasurementOverlay.update(player, text);
+        return text;
     }
 
     static String formatElapsed(long milliseconds) {
@@ -107,94 +106,84 @@ public class ChunkInfoController {
                     .replace("PH_AREA_NAME", getAreaName());
         }
         // check if someone else is owner
-        if (isClaimed()) {
-            ClaimSaleListing listing = activeSaleListing();
-            if (listing != null) {
-                return t().get("tc.chunkinfo.for.sale", player)
-                        .replace("PH_PLAYER_NAME", getOwnerName())
-                        .replace("PH_AREA_NAME", getAreaName())
-                        .replace("PH_PRICE", String.valueOf(listing.price()))
-                        .replace("PH_CURRENCY", defaultCurrency());
-            }
-            return t().get("tc.chunkinfo.owned.by", player)
+        ClaimSaleListing listing = activeSaleListing();
+        if (listing != null) {
+            return t().get("tc.chunkinfo.for.sale", player)
                     .replace("PH_PLAYER_NAME", getOwnerName())
-                    .replace("PH_AREA_NAME", getAreaName());
+                    .replace("PH_AREA_NAME", getAreaName())
+                    .replace("PH_PRICE", String.valueOf(listing.price()))
+                    .replace("PH_CURRENCY", defaultCurrency());
         }
+        return t().get("tc.chunkinfo.owned.by", player)
+                .replace("PH_PLAYER_NAME", getOwnerName())
+                .replace("PH_AREA_NAME", getAreaName());
+    }
+
+    private String claimStatus() {
         refreshClaimAvailability();
-        if (areaOccupied) return t().get("tc.claim.error.occupied", player);
-        if (ClaimModePolicy.current() == ClaimMode.CITY && !player.isAdmin() && !cityPrivateClaim) {
+        if (areaOccupied) return t().get("tc.chunkinfo.occupied", player);
+        ClaimMode mode = ClaimModePolicy.current();
+        if (mode == ClaimMode.CITY && !player.isAdmin() && !cityPrivateClaim) {
             return t().get("tc.chunkinfo.city.only", player);
         }
-        // check claim limit
-        if (!ClaimModePolicy.mayCreatePlayerClaim(player.isAdmin(), walletAvailable()) && !cityPrivateClaim) {
+        boolean wallet = ccu.walletAvailable();
+        if (!ClaimModePolicy.mayCreatePlayerClaim(player.isAdmin(), wallet) && !(cityPrivateClaim && wallet)) {
             return t().get(ClaimModePolicy.requiresWallet()
-                    ? "tc.chunkinfo.wallet.required"
-                    : "tc.chunkinfo.claim.blocked", player);
+                    ? "tc.chunkinfo.wallet.required" : "tc.chunkinfo.claim.blocked", player);
         }
-        if (ClaimModePolicy.current() == ClaimMode.CITY && !walletAvailable()) {
-            return t().get("tc.chunkinfo.wallet.required", player);
+        long limit = ccu.getPlayerMaxClaims(player);
+        if (ccu.claimLimitReached(player, ccu.getPlayerClaimCount(player), limit)) {
+            return t().get("tc.chunkinfo.claim.limit", player).replace("PH_MAX_CLAIMS", String.valueOf(limit));
         }
-        long maxClaims = ccu.getPlayerMaxClaims(player);
-        Integer claimCount = ccu.getPlayerClaimCount(player);
-        if (claimCount >= maxClaims) {
-            return t().get("tc.chunkinfo.claim.limit", player)
-                    .replace("PH_MAX_CLAIMS", maxClaims + "")
-                    .replace("PH_CLAIM_COUNT", claimCount + "");
+        if (mode == ClaimMode.LAND_PRICING) {
+            if (LandClaim.landPriceService() == null) return t().get("tc.chunkinfo.unavailable", player);
+            return priceStatus(ccu.landClaimPrice(player, getChunkPos()));
         }
-        if (!ClaimModePolicy.usesClaimTime()) {
-            if (ClaimModePolicy.current() == de.omegazirkel.risingworld.landclaim.ClaimMode.LAND_PRICING
-                    && LandClaim.landPriceService() != null) {
-                long price = LandClaim.landPriceService().price(getChunkPos(), s.landPriceBase);
-                return t().get("tc.chunkinfo.land.price", player).replace("PH_PRICE", String.valueOf(price))
-                        .replace("PH_CURRENCY", defaultCurrency());
+        if (mode == ClaimMode.CITY) {
+            var city = LandClaim.cityService() == null ? null
+                    : LandClaim.cityService().containingCity(getChunkPos()).orElse(null);
+            if (!cityPrivateClaim || city == null) return t().get("tc.chunkinfo.city.only", player);
+            return priceStatus(ccu.cityClaimPrice(city));
+        }
+        if (ClaimModePolicy.usesClaimTime()) {
+            long remaining = ccu.claimWaitMillis(player, getChunkPos());
+            if (remaining > 0) {
+                return t().get("tc.chunkinfo.claim.wait", player)
+                        .replace("PH_TIME", countdown(remaining));
             }
-            if (ClaimModePolicy.current() == ClaimMode.CITY && cityPrivateClaim) {
-                de.omegazirkel.risingworld.landclaim.db.CityRecord city = LandClaim.cityService()
-                        .containingCity(getChunkPos()).orElse(null);
-                long price = city == null || city.privateClaimPriceOverride() == null ? s.cityPrivateClaimPrice
-                        : city.privateClaimPriceOverride();
-                return t().get("tc.chunkinfo.city.price", player).replace("PH_PRICE", String.valueOf(price))
-                        .replace("PH_CURRENCY", defaultCurrency());
-            }
-            return t().get("tc.chunkinfo.claim.possible", player);
         }
-        // calculate time left to claim and show time or claimable message
+        return priceStatus(0);
+    }
 
-        long timeSpentBeforeEntry = ccu.playerTimeInChunkInMs(player, getChunkPos());
-        long timeSpentThisVisit = ccu.currentTimeinChunkMs(player, getChunkPos());
+    private String priceStatus(long price) {
+        String text = t().get(priceStatusKey(price), player);
+        if (price == 0) return text;
+        return text
+                .replace("PH_PRICE", String.valueOf(price)).replace("PH_CURRENCY", defaultCurrency());
+    }
 
-        long minTimeToClaimSeconds = ccu.getPlayerNextClaimTime(player);
+    static String priceStatusKey(long price) {
+        return price == 0 ? "tc.chunkinfo.claim.possible" : "tc.chunkinfo.land.price";
+    }
 
-        long timeLeftMs = (minTimeToClaimSeconds * 1000) - (timeSpentBeforeEntry + timeSpentThisVisit);
+    static String countdown(long millis) {
+        long seconds = Math.max(1, Math.ceilDiv(millis, 1000L));
+        return seconds >= 3600
+                ? String.format("%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+                : String.format("%02d:%02d", seconds / 60, seconds % 60);
+    }
 
-        if (timeSpentThisVisit > 10000) {
-            ccu.idleChunk(player);
-        }
-
-        // player.showStatusMessage("timeleft: " + timeLeft + "ms" + "| totalSpentMs: "
-        // + totalSpentMs + "ms", 1);
-
-        // Spezialchecks
-
-        if (timeLeftMs <= 0) {
-            return t().get("tc.chunkinfo.claim.possible", player);
-        }
-
-        // Formatierung m:s
-        long sec = timeLeftMs / 1000;
-        long hours = sec / 60000;
-        long minutes = (sec % 60000) / 60;
-        long seconds = sec % 60;
-
-        return t().get("tc.chunkinfo.claim.wait", player)
-                .replace("PH_TIME", String.format("%02d:%02d:%02d", hours, minutes, seconds));
+    static String compactName(String name) {
+        String clean = name.replace('\n', ' ').replace('\r', ' ').replace('<', '‹').replace('>', '›');
+        return clean.codePointCount(0, clean.length()) <= 30 ? clean
+                : clean.substring(0, clean.offsetByCodePoints(0, 29)) + "…";
     }
 
     private String getOwnerName() {
         String ownerName = null;
         Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
         if (currentArea == null)
-            return "No area found";
+            return "—";
         Map<Integer, String> areaPermissions = currentArea.getAllPlayerPermissions();
         if (areaPermissions != null)
             for (Map.Entry<Integer, String> entry : areaPermissions.entrySet()) {
@@ -204,35 +193,32 @@ public class ChunkInfoController {
                 }
             }
         if (ownerName != null)
-            return ownerName;
+            return compactName(ownerName);
         else
-            return "No owner found";
+            return "—";
     }
 
     private String getAreaName() {
         Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
         if (currentArea == null || currentArea.getName() == null || currentArea.getName().isBlank()) {
-            return "N/A";
+            return "—";
         }
-        return currentArea.getName();
-    }
-
-    private boolean isClaimed() {
-        Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
-        return currentArea != null;
+        return compactName(currentArea.getName());
     }
 
     private void refreshClaimAvailability() {
         Vector3i chunk = getChunkPos();
         long now = System.currentTimeMillis();
-        if (checkedChunk != null && checkedChunk.equals(chunk) && now >= checkedAt && now - checkedAt < 3_000) {
+        if (checkedMode == ClaimModePolicy.current() && checkedChunk != null
+                && checkedChunk.equals(chunk) && now >= checkedAt && now - checkedAt < 3_000) {
             return;
         }
         Area target = ChunkClaimUtil.getVirtualAreaFromChunkVector(chunk);
         try {
             areaOccupied = ccu.isAreaIntersecting(target) != null;
-            cityPrivateClaim = ClaimModePolicy.current() == ClaimMode.CITY && !player.isAdmin()
+            cityPrivateClaim = ClaimModePolicy.current() == ClaimMode.CITY
                     && ccu.isCityPrivateClaimLocationAllowed(target);
+            checkedMode = ClaimModePolicy.current();
             checkedChunk = chunk.copy();
             checkedAt = now;
         } finally {
@@ -264,16 +250,11 @@ public class ChunkInfoController {
 
     private ClaimSaleListing activeSaleListing() {
         Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
-        if (!ClaimModePolicy.salesAvailable(s.allowClaimSale, walletAvailable()) || currentArea == null
+        if (!ClaimModePolicy.salesAvailable(s.allowClaimSale, ccu.walletAvailable()) || currentArea == null
                 || LandClaim.claimSaleListingService() == null) {
             return null;
         }
         return LandClaim.claimSaleListingService().activeListing(currentArea.getID()).orElse(null);
-    }
-
-    private boolean walletAvailable() {
-        return LandClaim.economyIntegration() != null && LandClaim.economyIntegration().isWalletAvailable()
-                && LandClaim.economyIntegration().hasSystemAccountApi();
     }
 
     private String defaultCurrency() {
@@ -285,9 +266,7 @@ public class ChunkInfoController {
         Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
         if (currentArea == null)
             return null;
-        String areaName = currentArea.getName();
-        if (areaName == null)
-            areaName = "N/A";
+        String areaName = getAreaName();
         String defaultPermission = currentArea.getDefaultPermission();
 
         if (defaultPermission == null || defaultPermission.equals(s.defaultAreaPermission)) {
@@ -334,7 +313,7 @@ public class ChunkInfoController {
             String ownerName = Server.getLastKnownPlayerName(leasehold.ownerDbId());
             return t().get("tc.chunkinfo.city.leasehold.occupied", player)
                     .replace("PH_AREA_NAME", areaName)
-                    .replace("PH_PLAYER_NAME", ownerName == null ? String.valueOf(leasehold.ownerDbId()) : ownerName);
+                    .replace("PH_PLAYER_NAME", ownerName == null ? String.valueOf(leasehold.ownerDbId()) : compactName(ownerName));
         }
         return null;
     }

@@ -1645,7 +1645,8 @@ public class LandClaimGUI {
         }
         if (ClaimModePolicy.current() != ClaimMode.LAND_PRICING || LandClaim.landPriceService() == null)
             return t.get("tc.menu.claim", player);
-        long price = LandClaim.landPriceService().price(player.getChunkPosition(), s.landPriceBase);
+        long price = chunkClaimUtil.landClaimPrice(player, player.getChunkPosition());
+        if (price == 0) return t.get("tc.chunkinfo.claim.possible", player);
         return t.get("tc.menu.land.buy", player).replace("PH_PRICE", String.valueOf(price))
                 .replace("PH_CURRENCY", defaultCurrency());
     }

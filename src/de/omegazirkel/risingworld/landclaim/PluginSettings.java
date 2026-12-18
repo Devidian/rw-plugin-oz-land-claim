@@ -549,7 +549,7 @@ public class PluginSettings {
                                                 "Additive price increment per occupied chunk in an adjacent cluster.",
                                                 landPriceClusterIncrement, "0.05", AdminSettingsType.DECIMAL),
                                 entry("landPriceIncludeBaseClaimsFree", "Included base claims free",
-                                                "Waives the base land price within the base claim limit; cluster surcharges remain payable.",
+                                                "Included normal chunks are free, including cluster surcharges. Additional chunks cost the full land price.",
                                                 landPriceIncludeBaseClaimsFree, "false", AdminSettingsType.BOOLEAN),
                                 AdminSettingsEntry.group("rentalPurchase", "Rental purchase",
                                                 "Economy-mode rentals for player-owned and unclaimed areas."),
