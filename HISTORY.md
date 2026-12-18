@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+## [0.26.0] - 2026-12-18
+
+- A compact HUD above the health bar shows zone details, zone icons and optional times. The claim countdown stays visible with timers disabled.
+- The HUD and radial menu show the effective claim price. With landPriceIncludeBaseClaimsFree enabled, included normal chunks now waive the entire price including cluster surcharges. This also applies per added expansion chunk. Additional chunks cost the full price when capacity permits.
+- Requires Rising World 0.9.4.5 and OZ Tools 0.38.0.
+
 ## [0.25.1] - 2026-12-18
 
 - Claim boundaries, overlaps and teleport destinations now use greater precision at large positive and negative coordinates.
