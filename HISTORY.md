@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+## [0.25.1] - 2026-12-18
+
+- Claim boundaries, overlaps and teleport destinations now use greater precision at large positive and negative coordinates.
+- Requires Rising World 0.9.4.5 and OZ Tools 0.37.0.
+
 ## [0.25.0] - 2026-12-13
 
 - Choose who receives public claim announcements and land release notifications with `claimChatNotifications` (ON, ADMINS or OFF). Direct feedback and event delivery are unchanged.

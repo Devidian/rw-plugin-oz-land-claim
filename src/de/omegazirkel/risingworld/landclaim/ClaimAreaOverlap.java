@@ -2,7 +2,7 @@ package de.omegazirkel.risingworld.landclaim;
 
 import net.risingworld.api.objects.Area;
 import net.risingworld.api.utils.Quaternion;
-import net.risingworld.api.utils.Vector3f;
+import net.risingworld.api.utils.Vector3d;
 
 /** Filters definitively disjoint axis-aligned areas before the native intersection check. */
 public final class ClaimAreaOverlap {
@@ -35,8 +35,8 @@ public final class ClaimAreaOverlap {
         Quaternion a = first.getRotation();
         Quaternion b = second.getRotation();
         if (!axisAligned(a) || !axisAligned(b)) return true;
-        return boundsMayOverlap(first.getStartPosition(), first.getEndPosition(),
-                second.getStartPosition(), second.getEndPosition());
+        return boundsMayOverlap(first.getStartPosition64(), first.getEndPosition64(),
+                second.getStartPosition64(), second.getEndPosition64());
     }
 
     private static boolean axisAligned(Quaternion rotation) {
@@ -44,16 +44,16 @@ public final class ClaimAreaOverlap {
                 && Math.abs(rotation.w) == 1f;
     }
 
-    static boolean boundsMayOverlap(Vector3f aStart, Vector3f aEnd, Vector3f bStart, Vector3f bEnd) {
+    static boolean boundsMayOverlap(Vector3d aStart, Vector3d aEnd, Vector3d bStart, Vector3d bEnd) {
         if (aStart == null || aEnd == null || bStart == null || bEnd == null) return true;
         return axesMayOverlap(aStart.x, aEnd.x, bStart.x, bEnd.x)
                 && axesMayOverlap(aStart.y, aEnd.y, bStart.y, bEnd.y)
                 && axesMayOverlap(aStart.z, aEnd.z, bStart.z, bEnd.z);
     }
 
-    private static boolean axesMayOverlap(float aStart, float aEnd, float bStart, float bEnd) {
-        if (!Float.isFinite(aStart) || !Float.isFinite(aEnd)
-                || !Float.isFinite(bStart) || !Float.isFinite(bEnd)) return true;
+    private static boolean axesMayOverlap(double aStart, double aEnd, double bStart, double bEnd) {
+        if (!Double.isFinite(aStart) || !Double.isFinite(aEnd)
+                || !Double.isFinite(bStart) || !Double.isFinite(bEnd)) return true;
         return Math.min(aStart, aEnd) <= Math.max(bStart, bEnd)
                 && Math.min(bStart, bEnd) <= Math.max(aStart, aEnd);
     }

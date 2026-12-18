@@ -18,7 +18,7 @@ import net.risingworld.api.Server;
 import net.risingworld.api.World;
 import net.risingworld.api.objects.Area;
 import net.risingworld.api.objects.Player;
-import net.risingworld.api.utils.Vector3f;
+import net.risingworld.api.utils.Vector3d;
 import net.risingworld.api.utils.Vector3i;
 
 public class ClaimCleanupService {
@@ -214,7 +214,7 @@ public class ClaimCleanupService {
     public boolean teleportToArea(Player player, long areaId) {
         Area area = Server.getArea(areaId);
         List<LandClaimChunkInfo> infos = claimService.getChunkInfoListByArea(areaId);
-        Vector3f target = area != null ? areaCenter(area) : centerOfFirstChunk(infos);
+        Vector3d target = area != null ? areaCenter(area) : centerOfFirstChunk(infos);
         if (target == null) {
             return false;
         }
@@ -367,24 +367,24 @@ public class ClaimCleanupService {
         return System.currentTimeMillis() / 1000L;
     }
 
-    private Vector3f areaCenter(Area area) {
-        Vector3f start = area.getStartPosition();
-        Vector3f end = area.getEndPosition();
-        return new Vector3f(
-                (start.x + end.x) / 2f,
+    private Vector3d areaCenter(Area area) {
+        Vector3d start = area.getStartPosition64();
+        Vector3d end = area.getEndPosition64();
+        return new Vector3d(
+                (start.x + end.x) / 2.0,
                 Math.min(start.y, end.y) + TELEPORT_Y_SAFETY_OFFSET,
-                (start.z + end.z) / 2f);
+                (start.z + end.z) / 2.0);
     }
 
-    private Vector3f centerOfFirstChunk(List<LandClaimChunkInfo> infos) {
+    private Vector3d centerOfFirstChunk(List<LandClaimChunkInfo> infos) {
         if (infos == null || infos.isEmpty()) {
             return null;
         }
         Vector3i chunk = infos.get(0).chunkPos;
-        return new Vector3f(
-                chunk.x * 32f + 16f,
-                chunk.y * 32f + TELEPORT_Y_SAFETY_OFFSET,
-                chunk.z * 32f + 16f);
+        return new Vector3d(
+                chunk.x * 32.0 + 16.0,
+                chunk.y * 32.0 + TELEPORT_Y_SAFETY_OFFSET,
+                chunk.z * 32.0 + 16.0);
     }
 
     public record OwnerSummary(String ownerUid, int ownerDbId, String ownerName, int claimCount, long maxClaims,

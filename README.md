@@ -1,8 +1,10 @@
 # OmegaZirkel Land Claim Plugin for Rising World
 
+Requires Rising World 0.9.4.5 and OZ Tools 0.37.0. Claim boundaries, overlaps and teleport destinations now use greater precision at large positive and negative coordinates.
+
 Land Claim information and management interfaces now follow the selected OZ Tools UI theme.
 
-**Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.4 JAR.
+**Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.4.5 JAR.
 
 Administrative area release clears stored claims by owner UID and database ID, including offline owners.
 
@@ -205,7 +207,7 @@ City lease confirmation checks stored terms and journals payment before assignin
 
 ## OZ Events integration
 
-Event reports use the optional OZ Events provider. Install OZ Tools 0.31.3 or later before installing this plugin.
+Event reports use the optional OZ Events provider. Install OZ Tools 0.37.0 or later before installing this plugin.
 Gameplay continues when OZ Events is absent. Legacy Discord event channel and thread settings in existing world settings files are ignored. Configure the event language, retention and
 optional Discord forwarding in OZ Events. Forwarding is disabled by default and
 legacy settings do not enable it. Discord Connect 0.25.2 or later provides the optional threaded transport.
@@ -214,4 +216,4 @@ The Events settings list lets server administrators enable or disable each event
 All event codes are enabled when no setting exists. These switches control event
 reporting independently of gameplay and local operational logging.
 
-Theme colors require OZ Tools 0.34.0 or later; older versions retain the original colors.
+Theme colors require OZ Tools 0.37.0 or later; older versions retain the original colors.

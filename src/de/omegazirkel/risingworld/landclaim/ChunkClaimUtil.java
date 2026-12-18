@@ -223,8 +223,8 @@ public class ChunkClaimUtil {
             if (callback != null) {
                 logger().warn("Claim rejected for chunk " + area.getStartChunkPosition()
                         + " because it intersects area #" + existing.getID()
-                        + " (" + existing.getName() + ") from " + existing.getStartPosition()
-                        + " to " + existing.getEndPosition() + " with priority " + existing.getPriority());
+                        + " (" + existing.getName() + ") from " + existing.getStartPosition64()
+                        + " to " + existing.getEndPosition64() + " with priority " + existing.getPriority());
                 callback.onCall(t().get("tc.claim.error.occupied", p));
             }
             return false;
@@ -1004,7 +1004,7 @@ public class ChunkClaimUtil {
         // area.setEndPosition(extendedArea.getEndPosition());
         // ERROR: java.lang.NullPointerException =>
         // net.risingworld.api.objects.Area.INFINITE is null
-        area.set(extendedArea.getStartPosition(), extendedArea.getEndPosition());
+        area.set(extendedArea.getStartPosition64(), extendedArea.getEndPosition64());
         // WORKAROUND: we need to create a new area to avoid null pointer exception
         // extendedArea.setName(area.getName());
         // extendedArea.setNameVisible(true);

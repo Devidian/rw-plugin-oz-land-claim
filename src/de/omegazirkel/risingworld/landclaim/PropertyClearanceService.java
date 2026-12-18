@@ -63,7 +63,7 @@ public final class PropertyClearanceService {
             if (chunk == null || !chunk.isValid()) return Preview.unavailable("CHUNK_UNAVAILABLE");
             ObjectElement[] objects = chunk.getAllObjects();
             if (objects != null) for (ObjectElement object : objects) {
-                if (object == null || !object.isValid() || !area.isPointInArea(object.getWorldPosition())) continue;
+                if (object == null || !object.isValid() || !area.isPointInArea(object.getWorldPosition64())) continue;
                 int unresolvedBefore = unresolved.size();
                 appendObjectMaterials(object, returned, recipeMaterials, unresolved);
                 appendContainerItems(object, returned, unresolved);
@@ -71,7 +71,7 @@ public final class PropertyClearanceService {
             }
             ConstructionElement[] constructions = chunk.getAllConstructionElements();
             if (constructions != null) for (ConstructionElement construction : constructions) {
-                if (construction == null || !construction.isValid() || !area.isPointInArea(construction.getWorldPosition())) continue;
+                if (construction == null || !construction.isValid() || !area.isPointInArea(construction.getWorldPosition64())) continue;
                 int unresolvedBefore = unresolved.size();
                 appendConstructionMaterials(construction, returned, recipeMaterials, unresolved);
                 elements.add(ElementRef.construction(construction, unresolved.size() > unresolvedBefore));
