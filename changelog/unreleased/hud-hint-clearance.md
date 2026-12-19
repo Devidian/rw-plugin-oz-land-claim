@@ -1,1 +1,0 @@
-- Keep zone text fixed around the native location line when switching items. Move zone indicators to the left.

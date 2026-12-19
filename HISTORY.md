@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+## [0.26.1] - 2026-12-19
+
+- The lower-left HUD stays in place when switching tools and building blocks. Zone icons stack on the left, leaving space for the native location name and tool hints.
+- Requires Rising World 0.9.4.5 and OZ Tools 0.38.2.
+
 ## [0.26.0] - 2026-12-18
 
 - A compact HUD above the health bar shows zone details, zone icons and optional times. The claim countdown stays visible with timers disabled.
