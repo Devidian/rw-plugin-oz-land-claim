@@ -6,7 +6,6 @@ import net.risingworld.api.ui.UIElement;
 import net.risingworld.api.ui.UILabel;
 import net.risingworld.api.ui.UITarget;
 import net.risingworld.api.ui.style.DisplayStyle;
-import net.risingworld.api.ui.style.FlexDirection;
 import net.risingworld.api.ui.style.Font;
 import net.risingworld.api.ui.style.Overflow;
 import net.risingworld.api.ui.style.Position;
@@ -14,7 +13,7 @@ import net.risingworld.api.ui.style.TextAnchor;
 import net.risingworld.api.ui.style.Unit;
 
 public class ChunkInfoOverlay {
-    private static final String ZONE_HOST = "tools.ui.zoneIndicatorHost";
+    private static final String ZONE_HOST = "tools.ui.zoneIndicatorColumn";
     private final UIElement root = new UIElement();
     private final UIElement icons = new UIElement();
     private final Row heading = new Row(14, 1.0f);
@@ -24,14 +23,19 @@ public class ChunkInfoOverlay {
 
     public ChunkInfoOverlay() {
         root.style.position.set(Position.Absolute);
-        // Offset within HUDBars for the heart slot. The native container owns screen placement.
-        root.style.left.set(32, Unit.Pixel);
-        root.style.bottom.set(100, Unit.Percent);
-        root.style.marginBottom.set(13);
+        // HUD-scaled units. Keep the native location line free even when the client hides it.
+        root.style.left.set(34, Unit.Pixel);
+        root.style.bottom.set(130, Unit.Pixel);
         root.style.width.set(354, Unit.Pixel);
-        root.style.flexDirection.set(FlexDirection.Column);
+        root.style.height.set(85, Unit.Pixel);
         root.setClickable(false);
-        icons.style.position.set(Position.Relative);
+        icons.style.position.set(Position.Absolute);
+        icons.style.left.set(-28, Unit.Pixel);
+        icons.style.top.set(0, Unit.Pixel);
+        icons.style.width.set(24, Unit.Pixel);
+        heading.label.style.top.set(0, Unit.Pixel);
+        primary.label.style.top.set(42, Unit.Pixel);
+        timer.label.style.top.set(65, Unit.Pixel);
         root.addChild(heading.label);
         root.addChild(primary.label);
         root.addChild(icons);
@@ -46,7 +50,7 @@ public class ChunkInfoOverlay {
             for (Row row : new Row[]{heading, primary, timer}) {
                 row.label.setFontColor(LandClaimTheme.color("landClaim.hud.text", 0xFFFFFFFF));
             }
-            player.addUIElement(root, UITarget.HUDBars);
+            player.addUIElement(root, UITarget.HUD);
             player.setAttribute(ZONE_HOST, icons);
             SharedIndicatorManager.refresh(player);
         }
@@ -68,7 +72,8 @@ public class ChunkInfoOverlay {
         final ChunkInfoOverlayState state = new ChunkInfoOverlayState();
 
         Row(int size, float outlineWidth) {
-            label.style.position.set(Position.Relative);
+            label.style.position.set(Position.Absolute);
+            label.style.width.set(100, Unit.Percent);
             label.style.height.set(size + 6, Unit.Pixel);
             label.style.overflow.set(Overflow.Hidden);
             label.setRichTextEnabled(true);

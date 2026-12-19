@@ -1,6 +1,6 @@
 # OmegaZirkel Land Claim Plugin for Rising World
 
-Requires Rising World 0.9.4.5 and OZ Tools 0.38.0. Claim boundaries, overlaps and teleport destinations now use greater precision at large positive and negative coordinates.
+Requires Rising World 0.9.4.5 and OZ Tools 0.38.2. Claim boundaries, overlaps and teleport destinations now use greater precision at large positive and negative coordinates.
 
 Land Claim information and management interfaces now follow the selected OZ Tools UI theme.
 
@@ -55,7 +55,7 @@ Wallet and Shop are detected optionally for economy features; core claim protect
 - **Claim Sales:** Claim sale listings are stored with owner, area, price, listing time, buyer, purchase time, and status. When `allowClaimSale=true`, owners can list an owned area for sale or withdraw its active sale listing from the radial area menu. Active sale areas show a shared Tools indicator, and buyers see listed areas in the current chunk overlay and can buy them through Wallet-backed settlement. A completed purchase withdraws the buyer payment, clears old area permissions, assigns the buyer as the only owner, credits the seller, and rolls back on failure.
 - **Recently Online Players:** The permission UI can also list players who were online recently, even if they are offline now.
 - **Permission Status Column:** The permission UI shows whether listed players are currently online or offline.
-- **Current Chunk Overlay:** A compact lower-left overlay above the status bars combines zone icons and optional chunk and owned-zone times. It shows the effective claim cost, including free allowances, or a countdown independent of the timer preference. The heading shows whether the current chunk is claimable, part of one of your areas, owned by another player, or a special area. The overlay hides while the inventory is open; the current PluginAPI exposes a reliable inventory toggle event but no equivalent crafting/map visibility hook. Land Claim's HUD and custom dialogs use the active OZ Tools theme when the installed Tools version provides the theme API. Older Tools versions retain the original colors.
+- **Current Chunk Overlay:** A compact lower-left overlay above the status bars combines zone icons and optional chunk and owned-zone times. Zone icons stack on the left with compatible Tools versions. A fixed gap between the heading and name keeps the native location line clear even when switching items. It shows the effective claim cost, including free allowances, or a countdown independent of the timer preference. The heading shows whether the current chunk is claimable, part of one of your areas, owned by another player, or a special area. The overlay hides while the inventory is open; the current PluginAPI exposes a reliable inventory toggle event but no equivalent crafting/map visibility hook. Land Claim's HUD and custom dialogs use the active OZ Tools theme when the installed Tools version provides the theme API. Older Tools versions retain the original colors.
 - **Area Frame Visibility:** Owned/other area frame rendering is limited to a persisted per-player three-dimensional chunk radius. The default radius is `15`; players can select `1`, `5`, `10`, `15`, `32`, or `64` chunks in the shared plugin settings. An area that intersects the radius is always rendered in full. Claim protection itself is not filtered by visibility.
 - **Special-Zone Visibility:** Admins can independently show or hide neutral, static, PvP, rest, trap, and renew-zone frames for other players. A player always sees the frame of their current special zone; the optional administrator override bypasses these filters.
 
@@ -208,7 +208,7 @@ City lease confirmation checks stored terms and journals payment before assignin
 
 ## OZ Events integration
 
-Event reports use the optional OZ Events provider. Install OZ Tools 0.38.0 or later before installing this plugin.
+Event reports use the optional OZ Events provider. Install OZ Tools 0.38.2 or later before installing this plugin.
 Gameplay continues when OZ Events is absent. Legacy Discord event channel and thread settings in existing world settings files are ignored. Configure the event language, retention and
 optional Discord forwarding in OZ Events. Forwarding is disabled by default and
 legacy settings do not enable it. Discord Connect 0.25.2 or later provides the optional threaded transport.
@@ -217,4 +217,4 @@ The Events settings list lets server administrators enable or disable each event
 All event codes are enabled when no setting exists. These switches control event
 reporting independently of gameplay and local operational logging.
 
-Theme colors require OZ Tools 0.38.0 or later; older versions retain the original colors.
+Theme colors require OZ Tools 0.38.2 or later; older versions retain the original colors.

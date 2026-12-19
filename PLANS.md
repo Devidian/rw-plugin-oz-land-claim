@@ -1,5 +1,7 @@
 # PLANS.md
 
+- [x] Development player accepted fixed zone HUD placement and the left indicator column on 2026-12-19.
+
 - [x] Bound time-based claim and expansion waits with configurable factors and targeted tests.
 - [ ] Validate the next-300926 change on Development with a controlled player check.
 
