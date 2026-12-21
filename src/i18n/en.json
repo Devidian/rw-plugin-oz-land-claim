@@ -11,6 +11,23 @@
     }
   },
   "tc": {
+    "claimmap": {
+      "owner": "Owner",
+      "tenant": "Tenant",
+      "price": "Sale price",
+      "own": "My claims",
+      "foreign": "Other claims",
+      "admin": "Admin zones",
+      "special": "Special zone",
+      "rest": "Rest zone",
+      "static": "Static zone",
+      "pvp": "PvP zone",
+      "trap": "Trap zone",
+      "renew": "Renewal zone",
+      "city": "City core",
+      "leasehold": "Leasehold",
+      "sale": "For sale"
+    },
     "tooltip": {
       "delete_area": "Delete area",
       "cleanup_area": "Delete area and reset chunks",

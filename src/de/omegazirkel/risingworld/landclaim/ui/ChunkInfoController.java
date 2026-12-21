@@ -227,25 +227,7 @@ public class ChunkInfoController {
     }
 
     private boolean isOwner() {
-        Area currentArea = ClaimAreaOverlap.currentClaimArea(player);
-        String areaPermission = currentArea == null ? null : currentArea.getPlayerPermission(player);
-        if (areaPermission == null || currentArea == null) {
-            return false;
-        }
-        if (areaPermission.equals(s.ownerAreaPermission) || areaPermission.equals(s.landlordAreaPermission)) {
-            return true;
-        }
-        if (!areaPermission.equals(s.tenantAreaPermission)) {
-            return false;
-        }
-        return LandClaim.playerLeaseService() != null
-                && LandClaim.playerLeaseService().find(currentArea.getID())
-                        .map(lease -> lease.occupied() && lease.tenantDbId() == player.getDbID())
-                        .orElse(false)
-                || LandClaim.unclaimedLeaseService() != null
-                        && LandClaim.unclaimedLeaseService().find(currentArea.getID())
-                                .map(lease -> lease.tenantDbId() == player.getDbID())
-                                .orElse(false);
+        return de.omegazirkel.risingworld.landclaim.ClaimViewer.owns(player, ClaimAreaOverlap.currentClaimArea(player));
     }
 
     private ClaimSaleListing activeSaleListing() {

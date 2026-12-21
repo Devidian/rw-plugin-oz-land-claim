@@ -84,6 +84,7 @@ class LandClaimRuntime extends Plugin {
     private static final String WEBSERVER_PLAYER_MAP_ROUTE = "player-map";
     private static LandClaim instance;
     private ChunkInfoManager chunkInfoManager;
+    private AutoCloseable mapLayers;
     private LandClaimExportRoute webserverClaimSalesRoute;
     private LandClaimExportRoute webserverRenewZonesRoute;
     private PlayerMapVisitsExportRoute webserverPlayerMapRoute;
@@ -236,6 +237,13 @@ class LandClaimRuntime extends Plugin {
             de.omegazirkel.risingworld.landclaim.SatelliteFrameStatus.initialize(player);
         }
 
+        try {
+            mapLayers = de.omegazirkel.risingworld.landclaim.ClaimMapProvider.register(this, t);
+            logger().info("Registered OZ map layers: land-claim own, foreign, admin");
+        } catch (LinkageError | RuntimeException unavailable) {
+            logger().warn("Optional claim map layers unavailable: " + unavailable);
+        }
+
         logger().info("✅ " + this.getName() + " Plugin is enabled version:" + this.getDescription("version"));
     }
 
@@ -260,6 +268,14 @@ class LandClaimRuntime extends Plugin {
 
     @Override
     public void onDisable() {
+        if (mapLayers != null) {
+            try {
+                mapLayers.close();
+            } catch (Exception | LinkageError failure) {
+                logger().warn("Could not remove claim map layers: " + failure);
+            }
+            mapLayers = null;
+        }
         if (economyIntegration != null) economyIntegration.stopExtraClaimOfferRegistration();
         if (erasureRegistration != null) erasureRegistration.close();
         logger().warn("⚠️ Disabling " + this.getName() + " ...");

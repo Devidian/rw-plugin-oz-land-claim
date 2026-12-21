@@ -2,6 +2,14 @@
 
 Requires Rising World 0.9.4.5 and OZ Tools 0.38.2. Claim boundaries, overlaps and teleport destinations now use greater precision at large positive and negative coordinates.
 
+## Optional OZ Map layers
+
+With the MapLayers build of OZ Tools and OZ Map installed, open the world map and toggle My claims, Other claims and Admin zones separately. The map uses the same ownership roles, active tenant checks and zone visibility rules as Land Claim. Occupied city leaseholds count as player claims. Unoccupied plots and city cores appear with administrative zones. Sale colors take precedence on ordinary claims. Hover over the information marker for the claim type and visible area name.
+
+Only admins viewing Other claims see resolved owner and active tenant names and any active sale price. World and city rentals show the tenant without naming a private owner. Missing names are omitted.
+
+My claims may appear outside explored terrain. The other layers default to explored chunks. Map administrators can restrict the first layer through `exploredOnlyLayers` using `land-claim:own`. The other keys are `land-claim:foreign` and `land-claim:admin`. No OZ Map dependency is required to run Land Claim. Build against OZ Tools containing `MapLayers`. The historical public 0.41.0 build predates that API.
+
 Land Claim information and management interfaces now follow the selected OZ Tools UI theme.
 
 **Build baseline:** JDK 25 (`--release 25`) and the bundled Rising World PluginAPI 0.9.4.5 JAR.

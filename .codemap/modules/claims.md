@@ -6,6 +6,8 @@
 Claim acquisition, protection and area permissions. Claim records and permission behavior belong to Land Claim. Verify protection event paths and claim boundaries in source.
 
 ## Source and tests
+- [Map provider](../../src/de/omegazirkel/risingworld/landclaim/ClaimMapProvider.java) projects native claim footprints using [viewer roles](../../src/de/omegazirkel/risingworld/landclaim/ClaimViewer.java) and [frame rules](../../src/de/omegazirkel/risingworld/landclaim/Area3DUtils.java). [Tests](../../src-test/de/omegazirkel/risingworld/landclaim/ClaimMapProviderTest.java) check roles, visibility and coordinates.
+- [Claim tooltip details](../../src/de/omegazirkel/risingworld/landclaim/ClaimMapDetails.java) resolves admin-only names and prices per foreign-layer query. [Tests](../../src-test/de/omegazirkel/risingworld/landclaim/ClaimMapDetailsTest.java) check access, rental roles and missing names.
 
 - [ChunkInfoController](../../src/de/omegazirkel/risingworld/landclaim/ui/ChunkInfoController.java) uses ChunkClaimUtil for effective prices, limits and waits. [ChunkInfoOverlay](../../src/de/omegazirkel/risingworld/landclaim/ui/ChunkInfoOverlay.java) provides the optional Tools zone indicator host above native bars. It reserves the native location line and exposes `tools.ui.zoneIndicatorColumn` for vertical icons.
 

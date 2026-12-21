@@ -1,5 +1,6 @@
 # PLANS.md
 
+- [M5 · Map layers accepted on Development](docs/archive/2026-12-21-map-m5.md)
 - [x] Development player accepted fixed zone HUD placement and the left indicator column on 2026-12-19.
 
 - [x] Bound time-based claim and expansion waits with configurable factors and targeted tests.

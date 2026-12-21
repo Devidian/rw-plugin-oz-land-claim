@@ -3,6 +3,8 @@
 <https://www.conventionalcommits.org/en/v1.0.0/>
 
 ## Unreleased
+- Show owners, active tenants and sale prices to admins on the Other claims layer.
+- Show personal, foreign and administrative claims as optional layers on OZ Map.
 
 ## [0.26.1] - 2026-12-19
 
@@ -394,6 +396,8 @@ BREAKING: due to refactoring it is mandatory to install OZTools `>= 0.16.0`
 
 ## [0.1.0] - 2025-12-18 | Initial release
 ## Unreleased
+- Show owners, active tenants and sale prices to admins on the Other claims layer.
+- Show personal, foreign and administrative claims as optional layers on OZ Map.
 
 - fix: charge the private-claim owner for land-price expansion even when an administrator performs it
 - fix: size long confirmation labels, including paid expansion, to their text

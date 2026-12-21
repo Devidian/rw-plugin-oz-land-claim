@@ -169,7 +169,12 @@ public class Area3DUtils {
                     ? new AreaColors(s.cityLeaseholdOccupiedBorderColor, s.cityLeaseholdOccupiedFrameColor)
                     : new AreaColors(s.cityLeaseholdAvailableBorderColor, s.cityLeaseholdAvailableFrameColor);
         }
-        if (isListedForSale(area)) {
+        return playerOrZoneColors(defaultPermission, isOwner, isListedForSale(area));
+    }
+
+    static AreaColors playerOrZoneColors(String defaultPermission, boolean isOwner, boolean listed) {
+        fillColorMap(false);
+        if (listed) {
             return new AreaColors(s.forSaleAreaBorderColor, s.forSaleAreaFrameColor);
         }
         if (isOwner) {
@@ -180,17 +185,15 @@ public class Area3DUtils {
                 new AreaColors(s.otherAreaBorderColor, s.otherAreaFrameColor));
     }
 
-    private static boolean specialAreaVisibleTo(Player player, Vector3i playerChunk, Area area) {
+    static boolean specialAreaVisibleTo(Player player, Vector3i playerChunk, Area area) {
         if (area == null) {
             return false;
         }
-        if (isChunkInsideArea(playerChunk, area)) {
-            return true;
-        }
-        if (Boolean.TRUE.equals(s.allowAdminOverride) && player.isAdmin()) {
-            return true;
-        }
-        String permission = area.getDefaultPermission();
+        return specialVisible(area.getDefaultPermission(), isChunkInsideArea(playerChunk, area), player.isAdmin());
+    }
+
+    static boolean specialVisible(String permission, boolean inside, boolean admin) {
+        if (inside || (Boolean.TRUE.equals(s.allowAdminOverride) && admin)) return true;
         if (s.specialAreaPermission.equals(permission)) {
             return Boolean.TRUE.equals(s.showSpecialAreaFrames);
         }

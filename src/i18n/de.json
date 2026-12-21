@@ -11,6 +11,23 @@
     }
   },
   "tc": {
+    "claimmap": {
+      "owner": "Besitzer",
+      "tenant": "Mieter",
+      "price": "Verkaufspreis",
+      "own": "Eigene Claims",
+      "foreign": "Fremde Claims",
+      "admin": "Admin-Zonen",
+      "special": "Sondergebiet",
+      "rest": "Ruhezone",
+      "static": "Statische Zone",
+      "pvp": "PvP-Zone",
+      "trap": "Fallenbereich",
+      "renew": "Erneuerungszone",
+      "city": "Stadtkern",
+      "leasehold": "Erbpacht",
+      "sale": "Zum Verkauf"
+    },
     "tooltip": {
       "delete_area": "Bereich löschen",
       "cleanup_area": "Bereich löschen und Chunks zurücksetzen",
