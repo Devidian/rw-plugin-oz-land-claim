@@ -2,9 +2,11 @@
 
 <https://www.conventionalcommits.org/en/v1.0.0/>
 
-## Unreleased
-- Show owners, active tenants and sale prices to admins on the Other claims layer.
-- Show personal, foreign and administrative claims as optional layers on OZ Map.
+## [0.27.0] - 2026-12-22
+
+Toggle your own claims, other claims and administrative zones separately on OZ Map. Administrators can see owners, active tenants and sale prices on other claims.
+
+Requires Rising World 0.9.4.5 and OZ Tools 0.42.0 or later. OZ Map is optional.
 
 ## [0.26.1] - 2026-12-19
 

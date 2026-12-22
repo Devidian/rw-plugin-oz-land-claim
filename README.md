@@ -1,6 +1,6 @@
 # OmegaZirkel Land Claim Plugin for Rising World
 
-Requires Rising World 0.9.4.5 and OZ Tools 0.38.2. Claim boundaries, overlaps and teleport destinations now use greater precision at large positive and negative coordinates.
+Requires Rising World 0.9.4.5 and OZ Tools 0.42.0. Claim boundaries, overlaps and teleport destinations now use greater precision at large positive and negative coordinates.
 
 ## Optional OZ Map layers
 
@@ -8,7 +8,7 @@ With the MapLayers build of OZ Tools and OZ Map installed, open the world map an
 
 Only admins viewing Other claims see resolved owner and active tenant names and any active sale price. World and city rentals show the tenant without naming a private owner. Missing names are omitted.
 
-My claims may appear outside explored terrain. The other layers default to explored chunks. Map administrators can restrict the first layer through `exploredOnlyLayers` using `land-claim:own`. The other keys are `land-claim:foreign` and `land-claim:admin`. No OZ Map dependency is required to run Land Claim. Build against OZ Tools containing `MapLayers`. The historical public 0.41.0 build predates that API.
+My claims may appear outside explored terrain. The other layers default to explored chunks. Map administrators can restrict the first layer through `exploredOnlyLayers` using `land-claim:own`. The other keys are `land-claim:foreign` and `land-claim:admin`. No OZ Map dependency is required to run Land Claim. Build against OZ Tools 0.42.0 or later.
 
 Land Claim information and management interfaces now follow the selected OZ Tools UI theme.
 
@@ -216,7 +216,7 @@ City lease confirmation checks stored terms and journals payment before assignin
 
 ## OZ Events integration
 
-Event reports use the optional OZ Events provider. Install OZ Tools 0.38.2 or later before installing this plugin.
+Event reports use the optional OZ Events provider. Install OZ Tools 0.42.0 or later before installing this plugin.
 Gameplay continues when OZ Events is absent. Legacy Discord event channel and thread settings in existing world settings files are ignored. Configure the event language, retention and
 optional Discord forwarding in OZ Events. Forwarding is disabled by default and
 legacy settings do not enable it. Discord Connect 0.25.2 or later provides the optional threaded transport.

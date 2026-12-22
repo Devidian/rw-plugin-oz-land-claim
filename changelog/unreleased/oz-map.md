@@ -1,2 +1,0 @@
-- Show ownership, active tenancies and sale prices in foreign claim map tooltips for administrators.
-- Add optional viewer-specific layers for personal claims, other claims and administrative zones on OZ Map.
